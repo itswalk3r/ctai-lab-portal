@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Star Pattern Studio · Grade 6 · CTAI Lab Portal</title>
+<style id="srasta-brand">
+/* Srasta Solutions · CTAI Lab Portal · shared styles
+   Brand tokens: Video/brand/tokens.json (tech style), light cream work areas. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap");
+
+:root {
+  --canvas: #FAF9F5;
+  --surface: #FFFEFB;
+  --surface-2: #F3EFE6;
+  --surface-3: #E9E3D7;
+  --ink: #141413;
+  --ink-2: #3F3C38;
+  --muted: #6B6660;
+  --line: rgba(20, 20, 19, 0.12);
+  --line-strong: rgba(20, 20, 19, 0.22);
+  --dark: #181715;
+
+  --gold: #F5C518;
+  --gold-bright: #FACC15;
+  --gold-text: #B45309;
+  --gold-tint: rgba(245, 197, 24, 0.22);
+  --cobalt: #2563EB;
+  --cobalt-deep: #1D4ED8;
+  --cobalt-tint: rgba(37, 99, 235, 0.10);
+  --good: #15803D;
+  --good-tint: rgba(21, 128, 61, 0.12);
+  --bad: #B91C1C;
+  --bad-tint: rgba(185, 28, 28, 0.10);
+
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--font-body);
+  background: var(--canvas);
+  color: var(--ink);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1.15; margin: 0; }
+p { margin: 0; }
+button { font: inherit; }
+a { color: var(--cobalt); }
+
+/* ---------- Header bar (dark, holds the logo) ---------- */
+.topbar {
+  background: var(--dark);
+  color: #F8FAFC;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 24px;
+  min-height: 60px;
+}
+.topbar .logo { height: 40px; width: auto; display: block; }
+.topbar .divider { width: 1px; align-self: stretch; background: rgba(248, 250, 252, 0.16); margin: 6px 0; }
+.topbar .crumb { font-family: var(--font-display); font-weight: 600; font-size: 1rem; color: #F8FAFC; }
+.topbar .crumb small { display: block; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: #A1A8B8; font-weight: 500; }
+.topbar .spacer { flex: 1; }
+.topbar a.back {
+  color: #F8FAFC; text-decoration: none; font-weight: 600; font-size: 0.9rem;
+  border: 1px solid rgba(248, 250, 252, 0.22); border-radius: 999px; padding: 6px 14px;
+}
+.topbar a.back:hover { border-color: var(--gold); color: var(--gold); }
+body.embed .topbar { display: none; }
+
+/* ---------- Layout ---------- */
+.wrap { max-width: 1240px; margin: 0 auto; padding: 24px; }
+.eyebrow {
+  font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--gold-text); font-weight: 700;
+}
+.lede { color: var(--ink-2); font-size: 1.02rem; max-width: 70ch; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 18px; }
+.panel h3 { font-size: 1.05rem; margin-bottom: 10px; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+  font-weight: 600; font-size: 0.95rem; padding: 10px 18px; border-radius: 999px; cursor: pointer;
+  transition: transform 0.16s var(--ease), background 0.16s, border-color 0.16s;
+}
+.btn:hover { border-color: var(--ink); }
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.btn.primary { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+.btn.primary:hover { background: var(--gold-bright); }
+.btn.blue { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
+.btn.blue:hover { background: var(--cobalt-deep); }
+.btn.small { padding: 6px 12px; font-size: 0.85rem; }
+.btn:focus-visible, .chip:focus-visible, .tab:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+
+/* ---------- Tabs / chips ---------- */
+.tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--surface-2); border-radius: 999px; border: 1px solid var(--line); flex-wrap: wrap; }
+.tab {
+  border: 0; background: transparent; padding: 8px 16px; border-radius: 999px; font-weight: 600; color: var(--muted); cursor: pointer;
+}
+.tab[aria-selected="true"] { background: var(--ink); color: var(--canvas); }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-strong); background: var(--surface);
+  border-radius: 999px; padding: 6px 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; color: var(--ink-2);
+}
+.chip[aria-pressed="true"] { background: var(--cobalt-tint); border-color: var(--cobalt); color: var(--cobalt-deep); }
+
+.tag {
+  display: inline-block; font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 6px; font-weight: 700; background: var(--surface-2); color: var(--ink-2);
+}
+.tag.gold { background: var(--gold-tint); color: var(--gold-text); }
+.tag.blue { background: var(--cobalt-tint); color: var(--cobalt-deep); }
+.tag.good { background: var(--good-tint); color: var(--good); }
+
+.num { font-family: var(--font-mono); font-weight: 700; }
+
+/* ---------- Message strip ---------- */
+.msg {
+  border-radius: var(--r-sm); padding: 10px 14px; font-weight: 500; background: var(--surface-2); color: var(--ink-2);
+  border: 1px solid var(--line);
+}
+.msg.good { background: var(--good-tint); color: var(--good); border-color: rgba(21,128,61,.3); }
+.msg.bad { background: var(--bad-tint); color: var(--bad); border-color: rgba(185,28,28,.25); }
+.msg.info { background: var(--cobalt-tint); color: var(--cobalt-deep); border-color: rgba(37,99,235,.25); }
+
+details.learn { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+details.learn summary { cursor: pointer; padding: 14px 18px; font-weight: 700; font-family: var(--font-display); }
+details.learn > div { padding: 0 18px 18px; color: var(--ink-2); }
+details.learn ul { margin: 8px 0; padding-left: 20px; }
+
+table.log { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+table.log th, table.log td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+table.log th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+</style>
+<script id="srasta-registry">
+/* CTAI Lab Portal registry: every grade and session from SESSION_MAP.md.
+   status: "ready" = portal tool built · "external" = runs on another site (guide in the session pack)
+           "planned" = not built yet.  Add new tools here; the portal home page reads this list. */
+window.CTAI_REGISTRY = {
+  grades: [
+    { grade: 3, strand: "CTAI", sessions: [
+      { n: 1, title: "Secret Codes", blurb: "Caesar cipher wheel: encode, decode, then crack an unknown shift.", chapters: "Ch 1 What's in a Name?", tool: "Cipher Wheel", status: "ready", href: "tools/g3-cipher-wheel/index.html" },
+      { n: 2, title: "Robo Rabbit", blurb: "Plan, run and debug arrow programs on a grid.", chapters: "Ch 3, 4, 10, 14", tool: "Grid Robot", status: "ready", href: "tools/g3-grid-robot/index.html" },
+      { n: 3, title: "Mirror & Fold Lab", blurb: "Mirror pictures, fold and punch paper, and see block towers from every side.", chapters: "Ch 2, 5, 8, 14", tool: "Mirror & Fold Lab", status: "ready", href: "tools/g3-mirror-fold/index.html" }
+    ]},
+    { grade: 4, strand: "CTAI", sessions: [
+      { n: 1, title: "Parity Magic", blurb: "How computers catch errors: find the flipped coin.", chapters: "Ch 3 Patterns Around Us", tool: "Parity Grid", status: "ready", href: "tools/g4-parity-grid/index.html" },
+      { n: 2, title: "Sorting Network", blurb: "Numbers race through compare-and-swap gates.", chapters: "Ch 4 Thousands Around Us", tool: "Sorting Network", status: "ready", href: "tools/g4-sorting-network/index.html" },
+      { n: 3, title: "Button Machines", blurb: "Input → rule → output, then build one in Scratch.", chapters: "Ch 7, 9, 10", tool: "Rule Machine → Scratch", status: "ready", href: "tools/g4-rule-machine/index.html" }
+    ]},
+    { grade: 5, strand: "CTAI & ML", sessions: [
+      { n: 1, title: "Find the Fake Coin", blurb: "One by one, halving or splitting into three: how computers search.", chapters: "Ch 8 Weight and Capacity", tool: "Fake Coin Finder", status: "ready", href: "tools/g5-fake-coin/index.html" },
+      { n: 2, title: "Guess the Rule", blurb: "Learn rules from examples, then watch a computer learn yours.", chapters: "Ch 6, 7, 9", tool: "Rule Learner", status: "ready", href: "tools/g5-rule-learner/index.html" },
+      { n: 3, title: "Cat vs Dog Classifier", blurb: "Train your first AI model on photos and try to fool it.", chapters: "Ch 7, 15", tool: "Teachable Machine", status: "external", href: "https://teachablemachine.withgoogle.com/train/image" }
+    ]},
+    { grade: 6, strand: "CTAI & ML", sessions: [
+      { n: 1, title: "Star Pattern Studio", blurb: "Step around a circle of points: which steps make stars?", chapters: "CT Ch 5 Prime Time", tool: "Circle Stars → Scratch", status: "ready", href: "tools/g6-circle-stars/index.html" },
+      { n: 2, title: "AI Plant Classification", blurb: "Train a multi-class plant classifier on real data.", chapters: "AI Ch 1–2, CT Ch 4", tool: "Teachable Machine", status: "external", href: "https://teachablemachine.withgoogle.com/train/image" },
+      { n: 3, title: "Kindness Detector", blurb: "An AI that reads messages, inside a Scratch chat app.", chapters: "AI Ch 3–4", tool: "ML for Kids + Scratch", status: "external", href: "https://machinelearningforkids.co.uk" }
+    ]},
+    { grade: 7, strand: "CTAI & ML", sessions: [
+      { n: 1, title: "Binary & Pixels", blurb: "Punch cards, binary messages and pixel images.", chapters: "CT Ch 3, 6", tool: "Punch Cards + Pixel Encoder", status: "ready", href: "tools/g7-binary-pixels/index.html" },
+      { n: 2, title: "Rock Paper Scissors AI", blurb: "Live computer vision: play against your own model.", chapters: "AI Ch 1–2", tool: "Teachable Machine", status: "external", href: "https://teachablemachine.withgoogle.com/train/image" },
+      { n: 3, title: "Predict It", blurb: "A number-based model that predicts, plus charts.", chapters: "AI Ch 1, 3", tool: "ML for Kids + Scratch", status: "external", href: "https://machinelearningforkids.co.uk" }
+    ]},
+    { grade: 8, strand: "CTAI & ML", sessions: [
+      { n: 1, title: "Rules vs Data", blurb: "Clean data, write rules, measure accuracy.", chapters: "AI Ch 1, CT Ch 5", tool: "Rule Builder & Accuracy Lab", status: "ready", href: "tools/g8-rules-vs-data/index.html" },
+      { n: 2, title: "AI Project Lifecycle", blurb: "A waste-sorter from problem to reflection.", chapters: "AI Ch 1–2", tool: "Teachable Machine + Lifecycle Canvas", status: "ready", href: "tools/g8-lifecycle-canvas/index.html" },
+      { n: 3, title: "Bias Audit: Fix the Model", blurb: "Break a model with lopsided data, then fix it.", chapters: "AI Ch 3–4", tool: "Teachable Machine + Bias Results Sheet", status: "ready", href: "tools/g8-bias-results/index.html" }
+    ]}
+  ]
+};
+
+/* Shared helper: ?embed=1 hides the header bar when a tool sits inside the LMS. */
+(function () {
+  if (new URLSearchParams(location.search).get("embed") === "1") {
+    document.documentElement.classList.add("embed");
+    document.addEventListener("DOMContentLoaded", function () { document.body.classList.add("embed"); });
+  }
+})();
+
+</script>
+<style>
+  .intro { margin-bottom: 16px; }
+  .intro h1 { font-size: 1.9rem; margin: 4px 0 6px; }
+  .tabbar { margin: 4px 0 18px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 18px; align-items: start; }
+  .side { display: grid; gap: 14px; }
+  .part { display: none; }
+  .part.active { display: grid; gap: 14px; }
+
+  /* ---- Stage ---- */
+  .stage { padding: 16px 18px 18px; }
+  .banner { text-align: center; min-height: 46px; margin-bottom: 6px; }
+  .banner .msg { display: inline-block; }
+  .circle-wrap { max-width: 520px; margin: 0 auto; }
+  #circle { width: 100%; height: auto; display: block; touch-action: manipulation; }
+  #circle .ring { fill: none; stroke: var(--line-strong); stroke-width: 2; stroke-dasharray: 4 6; }
+  #circle .chord { stroke-width: 4; stroke-linecap: round; }
+  #circle .pt { cursor: pointer; }
+  #circle .pt circle.dot { fill: var(--surface); stroke: var(--dark); stroke-width: 2.5; transition: fill .2s; }
+  #circle .pt.visited circle.dot { fill: var(--cobalt); stroke: var(--cobalt-deep); }
+  #circle .pt.start circle.ringmark { fill: none; stroke: var(--gold); stroke-width: 5; }
+  #circle .pt.current circle.dot { fill: var(--gold); stroke: var(--dark); }
+  #circle .pt text { font-family: var(--font-mono); font-weight: 700; font-size: 15px; fill: var(--ink-2); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  #circle .pt:focus { outline: none; }
+  #circle .pt:focus-visible circle.hit { stroke: var(--cobalt); stroke-width: 3; }
+  #circle .pt circle.hit { fill: transparent; stroke: none; }
+  #circle.locked .pt { cursor: default; }
+
+  .stage-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px; }
+  .readout { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  .stat { background: var(--surface-2); border-radius: var(--r-sm); padding: 10px 12px; }
+  .stat .lbl { font-size: 0.7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .stat .val { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; line-height: 1.2; }
+  .stat .val.yes { color: var(--good); }
+  .stat .val.no { color: var(--bad); }
+  .path { margin-top: 10px; font-family: var(--font-mono); font-size: 0.9rem; color: var(--ink-2); background: var(--surface-2); border-radius: var(--r-sm); padding: 8px 12px; min-height: 38px; overflow-wrap: anywhere; }
+
+  /* ---- Controls ---- */
+  .field { display: grid; gap: 6px; margin-bottom: 12px; }
+  .lbl-top { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .stepper { display: flex; align-items: center; gap: 10px; }
+  .stepper .btn { width: 46px; height: 46px; padding: 0; font-size: 1.4rem; }
+  .stepper .big { font-family: var(--font-display); font-weight: 700; font-size: 2.1rem; min-width: 56px; text-align: center; }
+  .stepper small { color: var(--muted); }
+  .angle { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px; }
+  .angle .num { font-size: 1.3rem; color: var(--cobalt-deep); }
+  .switch { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .switch b { font-size: 0.92rem; }
+  .switch small { display: block; color: var(--muted); font-size: 0.78rem; }
+  .toggle { position: relative; width: 46px; height: 26px; flex: none; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle span { position: absolute; inset: 0; background: var(--surface-3); border-radius: 999px; cursor: pointer; transition: background .2s; }
+  .toggle span::before { content: ""; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: transform .2s var(--ease); box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .toggle input:checked + span { background: var(--cobalt); }
+  .toggle input:checked + span::before { transform: translateX(20px); }
+  .toggle input:focus-visible + span { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* ---- Results table ---- */
+  .log-wrap { max-height: 300px; overflow: auto; }
+  .log-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .log-head h3 { margin: 0; }
+  table.log td.yes { color: var(--good); font-weight: 700; }
+  table.log td.no { color: var(--bad); font-weight: 700; }
+  table.log .hcf { display: none; }
+  table.log.show-hcf .hcf { display: table-cell; background: var(--gold-tint); }
+
+  /* ---- Challenges ---- */
+  .ch { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); padding: 14px; display: grid; gap: 10px; }
+  .ch.solved { border-color: rgba(21,128,61,.45); }
+  .ch-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .ch-head b { font-family: var(--font-display); font-size: 1rem; }
+  .ch p { color: var(--ink-2); font-size: 0.94rem; }
+  .opts { display: grid; gap: 6px; }
+  .opt { text-align: left; border: 1px solid var(--line-strong); background: var(--surface); border-radius: var(--r-sm); padding: 8px 12px; font-weight: 600; cursor: pointer; min-height: 40px; }
+  .opt:hover { border-color: var(--ink); }
+  .opt:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+  .opt[aria-pressed="true"] { background: var(--cobalt-tint); border-color: var(--cobalt); color: var(--cobalt-deep); }
+  .opt.right { background: var(--good-tint); border-color: var(--good); color: var(--good); }
+  .opt.wrong { background: var(--bad-tint); border-color: var(--bad); color: var(--bad); }
+  .nums { display: grid; gap: 6px; }
+  .numrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .numrow span.q { min-width: 120px; font-weight: 600; }
+  .numrow input, .pinput { width: 72px; font: 700 1.1rem var(--font-mono); text-align: center; padding: 6px; border-radius: var(--r-sm); border: 2px solid var(--line-strong); background: var(--surface); }
+  .numrow input:focus, .pinput:focus { outline: 3px solid var(--cobalt); outline-offset: 1px; }
+  .numrow input.right { border-color: var(--good); background: var(--good-tint); }
+  .numrow input.wrong { border-color: var(--bad); background: var(--bad-tint); }
+  .ch-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ch .msg { font-size: 0.9rem; }
+  .ch-list { display: grid; gap: 12px; max-height: 720px; overflow: auto; padding-right: 2px; }
+  .progress { color: var(--muted); font-weight: 600; font-size: 0.9rem; }
+
+  /* ---- Predict ---- */
+  .puzzle { background: var(--dark); color: #F8FAFC; border-radius: var(--r-md); padding: 16px; text-align: center; }
+  .puzzle .lbl { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: #A1A8B8; }
+  .puzzle .big { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; }
+  .puzzle .big em { font-style: normal; color: var(--gold); }
+  .pq { display: grid; gap: 6px; margin-top: 12px; }
+  .pq > b { font-size: 0.95rem; }
+  .score { display: flex; gap: 18px; }
+  .score div { display: grid; }
+  .score .num { font-size: 1.8rem; }
+  .score span { color: var(--muted); font-size: 0.8rem; font-weight: 600; }
+
+  .learn-row { margin-top: 18px; display: grid; gap: 12px; }
+  .learn code { font-family: var(--font-mono); background: var(--surface-2); padding: 1px 6px; border-radius: 6px; }
+  .blocks { font-family: var(--font-mono); font-size: 0.86rem; background: var(--surface-2); border-radius: var(--r-sm); padding: 10px 14px; line-height: 1.7; white-space: pre; overflow-x: auto; }
+
+  @media (max-width: 1100px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .readout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .intro h1 { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <img class="logo" src="data:image/png;base64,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" alt="Srasta Solutions" />
+  <span class="divider"></span>
+  <span class="crumb"><small>Grade 6 · Project 1</small>Star Pattern Studio</span>
+  <span class="spacer"></span>
+  <a class="back" href="../../index.html?grade=6">← All activities</a>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <span class="eyebrow">Algorithm → pattern → rule · CBSE CT Ch 5 Prime Time</span>
+    <h1>Which step numbers make a star?</h1>
+    <p class="lede">Start at a point. Jump forward the same number of points again and again until you are back at the start. Try different step numbers, fill in the results table, and find the rule.</p>
+  </section>
+
+  <div class="tabs tabbar" role="tablist" aria-label="Activity parts">
+    <button class="tab" role="tab" data-part="pExplore" aria-selected="true">1 · Explore</button>
+    <button class="tab" role="tab" data-part="pChallenge" aria-selected="false">2 · Handbook challenges</button>
+    <button class="tab" role="tab" data-part="pPredict" aria-selected="false">3 · Predict before you draw</button>
+  </div>
+
+  <div class="layout">
+    <!-- ===== Circle stage (shared by every part) ===== -->
+    <section class="card stage">
+      <div class="banner"><span class="msg" id="banner" aria-live="polite">Press Draw, or One step to go slowly. Click a point to start there.</span></div>
+      <div class="circle-wrap">
+        <svg id="circle" viewBox="0 0 520 520" role="group" aria-label="Circle with equally spaced points">
+          <circle class="ring" cx="260" cy="260" r="200"></circle>
+          <g id="chords"></g>
+          <g id="points"></g>
+        </svg>
+      </div>
+      <div class="stage-actions">
+        <button class="btn primary" id="drawBtn">▶ Draw</button>
+        <button class="btn" id="stepBtn">One step →</button>
+        <button class="btn blue" id="freeBtn" disabled>Start again from a free point</button>
+        <button class="btn" id="clearBtn">Clear</button>
+      </div>
+      <div class="readout">
+        <div class="stat"><div class="lbl">Steps taken</div><div class="val num" id="rSteps">0</div></div>
+        <div class="stat"><div class="lbl">Points visited</div><div class="val num" id="rVisited">0 of 12</div></div>
+        <div class="stat"><div class="lbl">Every point visited?</div><div class="val" id="rAll">–</div></div>
+        <div class="stat"><div class="lbl">Shape</div><div class="val" id="rShape" style="font-size:1.05rem">–</div></div>
+      </div>
+      <div class="path" id="rPath" aria-live="polite">Path: –</div>
+    </section>
+
+    <aside class="side">
+      <!-- ===== Part 1: Explore ===== -->
+      <div class="part active" id="pExplore">
+        <div class="panel">
+          <h3>Set up the circle</h3>
+          <div class="field">
+            <span class="lbl-top" id="mLbl">Points on the circle (m)</span>
+            <div class="stepper" role="group" aria-labelledby="mLbl">
+              <button class="btn" id="mMinus" aria-label="Fewer points">−</button>
+              <span class="big num" id="mVal" aria-live="polite">12</span>
+              <button class="btn" id="mPlus" aria-label="More points">+</button>
+              <small>3 to 24</small>
+            </div>
+          </div>
+          <div class="field">
+            <span class="lbl-top" id="nLbl">Step number (n): add this each time</span>
+            <div class="stepper" role="group" aria-labelledby="nLbl">
+              <button class="btn" id="nMinus" aria-label="Smaller step">−</button>
+              <span class="big num" id="nVal" aria-live="polite">2</span>
+              <button class="btn" id="nPlus" aria-label="Bigger step">+</button>
+              <small id="nRange">1 to 11</small>
+            </div>
+          </div>
+          <div class="field">
+            <span class="lbl-top">Start point</span>
+            <div><b class="num" id="sVal">2</b> <small style="color:var(--muted)">(like the handbook, we start at the step number. Click any point to change it.)</small></div>
+          </div>
+          <div class="switch">
+            <div><b>Speed</b><small>How fast Draw goes.</small></div>
+            <div class="chips" id="speedChips">
+              <button class="chip" data-speed="700" aria-pressed="false">Slow</button>
+              <button class="chip" data-speed="320" aria-pressed="true">Normal</button>
+              <button class="chip" data-speed="90" aria-pressed="false">Fast</button>
+            </div>
+          </div>
+          <div class="switch">
+            <div><b>Colour each line</b><small>Like the coloured strings in the handbook.</small></div>
+            <label class="toggle"><input type="checkbox" id="rainbow" /><span></span></label>
+          </div>
+          <div class="angle">
+            <span><b>Scratch turn angle</b><br /><small style="color:var(--muted)">360 × n ÷ m</small></span>
+            <span class="num" id="angleVal">60°</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Part 2: Handbook challenges ===== -->
+      <div class="part" id="pChallenge">
+        <div class="panel">
+          <div class="log-head"><h3>Challenges</h3><span class="progress" id="chProgress">0 solved</span></div>
+          <p style="color:var(--ink-2);font-size:.92rem;margin-bottom:10px">Press <b>Show on circle</b>, draw it, then answer. The first ones come from the CBSE handbook.</p>
+          <div class="ch-list" id="chList"></div>
+        </div>
+      </div>
+
+      <!-- ===== Part 3: Predict ===== -->
+      <div class="part" id="pPredict">
+        <div class="panel">
+          <h3>Predict before you draw</h3>
+          <div class="field">
+            <span class="lbl-top">Level</span>
+            <div class="chips" id="levelChips">
+              <button class="chip" data-level="1" aria-pressed="true">1 · 12 points</button>
+              <button class="chip" data-level="2" aria-pressed="false">2 · New circles</button>
+              <button class="chip" data-level="3" aria-pressed="false">3 · Any circle</button>
+            </div>
+          </div>
+          <div class="puzzle">
+            <div class="lbl">Puzzle</div>
+            <div class="big" id="pzText"><em>12</em> points, step <em>5</em></div>
+          </div>
+          <div class="pq">
+            <b><label for="pSteps">How many steps to get back to the start?</label></b>
+            <input class="pinput" id="pSteps" type="number" inputmode="numeric" min="1" max="24" />
+          </div>
+          <div class="pq">
+            <b id="pAllLbl">Will it visit every point?</b>
+            <div class="chips" id="pAll" role="group" aria-labelledby="pAllLbl">
+              <button class="chip" data-v="yes" aria-pressed="false">Yes</button>
+              <button class="chip" data-v="no" aria-pressed="false">No</button>
+            </div>
+          </div>
+          <div class="pq" id="pCopiesRow" hidden>
+            <b><label for="pCopies">How many separate shapes to use every point?</label></b>
+            <input class="pinput" id="pCopies" type="number" inputmode="numeric" min="1" max="24" />
+          </div>
+          <div class="stage-actions" style="justify-content:flex-start">
+            <button class="btn primary" id="lockBtn">Lock in and draw</button>
+            <button class="btn" id="nextPz">Next puzzle</button>
+          </div>
+          <div class="msg" id="pFeedback" style="margin-top:10px" aria-live="polite">Make your prediction first. Then the tool draws it.</div>
+          <div class="score" style="margin-top:12px">
+            <div><span class="num" id="pRight">0</span><span>right</span></div>
+            <div><span class="num" id="pTried">0</span><span>tried</span></div>
+            <div><span class="num" id="pStreak">0</span><span>in a row</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Results table (all parts) ===== -->
+      <div class="panel">
+        <div class="log-head">
+          <h3>Our results table</h3>
+          <label class="switch" style="border:0;padding:0" title="Show the HCF column for the discussion">
+            <small style="margin-right:6px">Show HCF</small>
+            <span class="toggle"><input type="checkbox" id="showHcf" aria-label="Show HCF column" /><span></span></span>
+          </label>
+        </div>
+        <div class="log-wrap">
+          <table class="log" id="logTable">
+            <thead><tr><th>Points</th><th>Step</th><th>Steps back</th><th>All points?</th><th>Shape</th><th class="hcf">HCF</th></tr></thead>
+            <tbody id="logBody"><tr><td colspan="6" style="color:var(--muted)">Finish a drawing to see it here.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="learn-row">
+    <details class="learn">
+      <summary>Big idea: the rule behind the stars (open in the discussion)</summary>
+      <div class="learn">
+        <p><b>The algorithm:</b> start at a point, add the step number, and repeat until you are back at the start. The same few instructions, repeated, make every shape.</p>
+        <ul>
+          <li>If the step is a <b>factor</b> of the number of points (2, 3, 4 or 6 for 12 points), you get back quickly and make a <b>polygon</b> (or a line).</li>
+          <li>The path stops when the total you have added is a <b>common multiple</b> of the step and the number of points. For 12 points and step 5 that is 60, so it takes 12 steps and visits every point: a <b>12-pointed star</b>.</li>
+          <li><b>The rule:</b> the shape has <b>m ÷ HCF(m, n)</b> corners. When <b>HCF(m, n) = 1</b>, one path goes through <b>every</b> point. Otherwise you need HCF(m, n) copies of the shape to use every point.</li>
+          <li>Step n and step <b>m − n</b> make the same shape. One goes clockwise, the other anticlockwise (a reflection).</li>
+        </ul>
+        <p><b>Now code it in Scratch</b> (Pen extension). A sprite walking from point to point turns by <b>360 × n ÷ m</b> degrees at every corner, because each jump goes n "slices" out of m around the circle.</p>
+        <div class="blocks">when green flag clicked
+erase all
+pen up
+go to x: (0) y: (150)
+point in direction (90 + (180 * step / points))
+set pen size to (3)
+pen down
+repeat (points)
+    move (300 * ([sin] of (180 * step / points))) steps
+    turn ↻ (360 * step / points) degrees
+end
+pen up</div>
+        <p style="margin-top:8px"><small>Make two variables first: <code>points</code> and <code>step</code>. The start direction and the move length make every shape sit on the same circle, touching the same points as this tool.</small></p>
+      </div>
+    </details>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+
+  // ===== CORE LOGIC (pure; tested with node) =====
+  function hcf(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a; }
+  // Points are numbered 1..m clockwise, with m at the top (like a clock).
+  function nextPoint(p, n, m) { return ((p - 1 + n) % m) + 1; }
+  // The path from s, adding n each time, until we are back at s. Returns [s, ..., s].
+  function tracePath(m, n, s) {
+    const seq = [s];
+    let p = s;
+    do { p = nextPoint(p, n, m); seq.push(p); } while (p !== s && seq.length <= m + 1);
+    return seq;
+  }
+  const POLY = { 3: "Triangle", 4: "Square", 5: "Pentagon", 6: "Hexagon", 7: "Heptagon", 8: "Octagon", 9: "Nonagon", 10: "Decagon" };
+  function shapeName(m, n) {
+    const g = hcf(m, n), k = m / g, r = (n / g) % k;
+    if (k === 1) return "A single point";
+    if (k === 2) return "Straight line";
+    if (r === 1 || r === k - 1) return POLY[k] || k + "-sided polygon";
+    return k + "-pointed star";
+  }
+  function summary(m, n) {
+    const g = hcf(m, n);
+    return { steps: m / g, all: g === 1, copies: g, shape: shapeName(m, n), angle: 360 * n / m };
+  }
+  // ===== END CORE LOGIC =====
+
+  // ---------- State ----------
+  const S = {
+    m: 12, n: 2, start: 2, startChosen: false,
+    loops: [],          // each: { seq: [points...], closed: bool }
+    visited: new Set(),
+    playing: false, busy: false, speed: 320, gen: 0,
+    mode: "pExplore", log: [], onClose: null
+  };
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const PAL = ["#2563EB", "#E0A800", "#181715", "#15803D", "#B91C1C", "#0E7490"];
+  const LOOP_COL = ["#2563EB", "#181715", "#E0A800", "#15803D", "#B91C1C", "#0E7490"];
+  const CX = 260, CY = 260, R = 200;
+  const pos = p => { const a = 2 * Math.PI * p / S.m; return { x: CX + R * Math.sin(a), y: CY - R * Math.cos(a) }; };
+  const NS = "http://www.w3.org/2000/svg";
+  const fmtAngle = a => (Math.round(a * 100) / 100) + "°";
+
+  function setBanner(text, kind) { const b = $("banner"); b.textContent = text; b.className = "msg" + (kind ? " " + kind : ""); }
+
+  // ---------- Drawing the circle ----------
+  function buildPoints() {
+    const g = $("points"); g.innerHTML = "";
+    for (let p = 1; p <= S.m; p++) {
+      const { x, y } = pos(p);
+      const a = 2 * Math.PI * p / S.m;
+      const lx = CX + (R + 30) * Math.sin(a), ly = CY - (R + 30) * Math.cos(a);
+      const el = document.createElementNS(NS, "g");
+      el.setAttribute("class", "pt"); el.setAttribute("tabindex", "0"); el.setAttribute("role", "button");
+      el.dataset.p = p;
+      el.innerHTML = `<circle class="hit" cx="${x}" cy="${y}" r="22"></circle><circle class="ringmark" cx="${x}" cy="${y}" r="17" fill="none"></circle><circle class="dot" cx="${x}" cy="${y}" r="10"></circle><text x="${lx}" y="${ly}">${p}</text>`;
+      g.appendChild(el);
+    }
+    paintPoints();
+  }
+  function paintPoints() {
+    const loop = S.loops[S.loops.length - 1];
+    const cur = loop ? loop.seq[loop.seq.length - 1] : null;
+    document.querySelectorAll("#points .pt").forEach(el => {
+      const p = Number(el.dataset.p);
+      el.classList.toggle("visited", S.visited.has(p));
+      el.classList.toggle("start", p === (loop ? loop.seq[0] : S.start));
+      el.classList.toggle("current", p === cur && loop && !loop.closed);
+      el.setAttribute("aria-label", `Point ${p}` + (S.visited.has(p) ? ", visited" : "") + (p === S.start ? ", start" : ""));
+    });
+  }
+  function addChord(a, b, loopIdx, idx, animate, done) {
+    const A = pos(a), B = pos(b);
+    const ln = document.createElementNS(NS, "line");
+    ln.setAttribute("class", "chord");
+    ln.setAttribute("stroke", $("rainbow").checked ? PAL[idx % PAL.length] : LOOP_COL[loopIdx % LOOP_COL.length]);
+    ln.dataset.loop = loopIdx; ln.dataset.idx = idx;
+    ln.setAttribute("x1", A.x); ln.setAttribute("y1", A.y);
+    $("chords").appendChild(ln);
+    const dur = animate && !reduceMotion ? Math.min(S.speed, 600) : 0;
+    if (!dur) { ln.setAttribute("x2", B.x); ln.setAttribute("y2", B.y); done(); return; }
+    const t0 = performance.now();
+    (function frame(t) {
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      ln.setAttribute("x2", A.x + (B.x - A.x) * e); ln.setAttribute("y2", A.y + (B.y - A.y) * e);
+      if (k < 1) requestAnimationFrame(frame); else done();
+    })(t0);
+  }
+  function recolour() {
+    document.querySelectorAll("#chords line").forEach(ln => {
+      ln.setAttribute("stroke", $("rainbow").checked ? PAL[ln.dataset.idx % PAL.length] : LOOP_COL[ln.dataset.loop % LOOP_COL.length]);
+    });
+  }
+
+  // ---------- Walking the path ----------
+  function currentLoop() { return S.loops[S.loops.length - 1]; }
+  function canStep() {
+    const loop = currentLoop();
+    return !loop || !loop.closed;
+  }
+  function stepOnce(animate, after) {
+    if (S.busy) return;
+    let loop = currentLoop();
+    if (loop && loop.closed) return;
+    if (!loop) { loop = { seq: [S.start], closed: false }; S.loops.push(loop); S.visited.add(S.start); }
+    const a = loop.seq[loop.seq.length - 1], b = nextPoint(a, S.n, S.m);
+    S.busy = true;
+    const gen = S.gen;
+    addChord(a, b, S.loops.length - 1, loop.seq.length - 1, animate, () => {
+      S.busy = false;
+      if (gen !== S.gen) { render(); return; }   // the drawing was cleared meanwhile
+      loop.seq.push(b); S.visited.add(b);
+      if (b === loop.seq[0]) { loop.closed = true; loopClosed(); }
+      else setBanner(`${a} + ${S.n} → ${b > a ? b : a + S.n + " → goes round to " + b}`, "");
+      render();
+      if (after) after();
+    });
+    render();
+  }
+  function play() {
+    if (!canStep()) return;
+    S.playing = true; render();
+    const tick = () => {
+      if (!S.playing) return;
+      if (!canStep()) { S.playing = false; render(); return; }
+      stepOnce(true, () => { if (S.playing && canStep()) setTimeout(tick, reduceMotion ? 120 : 40); else { S.playing = false; render(); } });
+    };
+    tick();
+  }
+  function loopClosed() {
+    const info = summary(S.m, S.n);
+    const loopIdx = S.loops.length - 1;
+    if (loopIdx === 0) {
+      record(info);
+      const all = S.visited.size === S.m;
+      setBanner(`Back at ${S.loops[0].seq[0]} after ${info.steps} steps. ${S.visited.size} of ${S.m} points visited. ` +
+        (all ? "Every point was used!" : "Some points were never visited."), all ? "good" : "info");
+    } else {
+      setBanner(S.visited.size === S.m
+        ? `All ${S.m} points used. That took ${S.loops.length} copies of the same shape.`
+        : `Copy ${S.loops.length} done. ${S.m - S.visited.size} points are still free.`, S.visited.size === S.m ? "good" : "info");
+    }
+    if (S.onClose) { const f = S.onClose; S.onClose = null; f(info); }
+  }
+  function startFromFree() {
+    if (S.busy || S.playing) return;
+    const loop = currentLoop();
+    if (!loop || !loop.closed || S.visited.size === S.m) return;
+    let p = 1; while (S.visited.has(p)) p++;
+    S.loops.push({ seq: [p], closed: false }); S.visited.add(p);
+    play();
+  }
+  function clearDrawing() {
+    S.playing = false; S.loops = []; S.visited = new Set(); S.onClose = null; S.gen++;
+    $("chords").innerHTML = "";
+    render();
+  }
+
+  // ---------- Results table ----------
+  function record(info) {
+    if (S.log.some(r => r.m === S.m && r.n === S.n)) { renderLog(S.m, S.n); return; }
+    S.log.unshift({ m: S.m, n: S.n, steps: info.steps, all: info.all, shape: info.shape, hcf: hcf(S.m, S.n) });
+    renderLog(S.m, S.n);
+  }
+  function renderLog(hm, hn) {
+    if (!S.log.length) { $("logBody").innerHTML = `<tr><td colspan="6" style="color:var(--muted)">Finish a drawing to see it here.</td></tr>`; return; }
+    $("logBody").innerHTML = S.log.map(r =>
+      `<tr${r.m === hm && r.n === hn ? ' style="background:var(--gold-tint)"' : ""}><td class="num">${r.m}</td><td class="num">${r.n}</td><td class="num">${r.steps}</td><td class="${r.all ? "yes" : "no"}">${r.all ? "Yes ✓" : "No ✗"}</td><td>${r.shape}</td><td class="num hcf">${r.hcf}</td></tr>`).join("");
+  }
+
+  // ---------- Render ----------
+  function render() {
+    const loop = S.loops[0];
+    const locked = S.mode === "pPredict" || S.mode === "drawing";
+    $("mVal").textContent = S.m; $("nVal").textContent = S.n; $("sVal").textContent = S.start;
+    $("nRange").textContent = `1 to ${S.m - 1}`;
+    $("angleVal").textContent = fmtAngle(360 * S.n / S.m);
+    $("mMinus").disabled = S.m <= 3; $("mPlus").disabled = S.m >= 24;
+    $("nMinus").disabled = S.n <= 1; $("nPlus").disabled = S.n >= S.m - 1;
+    const steps = loop ? loop.seq.length - 1 : 0;
+    $("rSteps").textContent = steps;
+    $("rVisited").textContent = `${S.visited.size} of ${S.m}`;
+    const done = loop && loop.closed;
+    const rAll = $("rAll");
+    rAll.textContent = done ? (summary(S.m, S.n).all ? "Yes ✓" : "No ✗") : "–";
+    rAll.className = "val" + (done ? (summary(S.m, S.n).all ? " yes" : " no") : "");
+    $("rShape").textContent = done ? summary(S.m, S.n).shape : "–";
+    if (loop) {
+      const more = S.loops.length > 1 ? `   (+ ${S.loops.length - 1} more cop${S.loops.length > 2 ? "ies" : "y"})` : "";
+      $("rPath").textContent = "Path: " + loop.seq.join(" → ") + more;
+    } else $("rPath").textContent = `Path: starts at ${S.start}, adds ${S.n} each time`;
+    const playingOrBusy = S.playing || S.busy;
+    $("drawBtn").textContent = S.playing ? "❚❚ Pause" : "▶ Draw";
+    $("drawBtn").disabled = (!canStep() && !S.playing) || locked;
+    $("stepBtn").disabled = !canStep() || playingOrBusy || locked;
+    $("freeBtn").disabled = !(currentLoop() && currentLoop().closed && S.visited.size < S.m) || playingOrBusy;
+    $("clearBtn").disabled = locked && playingOrBusy;
+    ["mMinus", "mPlus", "nMinus", "nPlus"].forEach(id => { if (locked) $(id).disabled = true; });
+    $("circle").classList.toggle("locked", locked || playingOrBusy);
+    paintPoints();
+  }
+
+  // ---------- Settings ----------
+  function setup(m, n, s) {
+    S.m = Math.max(3, Math.min(24, m));
+    S.n = Math.max(1, Math.min(S.m - 1, n));
+    if (s !== undefined) { S.start = s; S.startChosen = true; }
+    else if (!S.startChosen || S.start > S.m) { S.start = S.n; S.startChosen = false; }
+    clearDrawing(); buildPoints(); render(); renderLog(S.m, S.n);
+  }
+  const ready = () => setBanner(`${S.m} points, step ${S.n}, start at ${S.start}. Press Draw or One step.`, "");
+  $("mMinus").onclick = () => { S.startChosen = false; setup(S.m - 1, Math.min(S.n, S.m - 2)); ready(); };
+  $("mPlus").onclick = () => { S.startChosen = false; setup(S.m + 1, S.n); ready(); };
+  $("nMinus").onclick = () => { setup(S.m, S.n - 1); ready(); };
+  $("nPlus").onclick = () => { setup(S.m, S.n + 1); ready(); };
+  $("drawBtn").onclick = () => { if (S.playing) { S.playing = false; render(); } else play(); };
+  $("stepBtn").onclick = () => stepOnce(true);
+  $("freeBtn").onclick = startFromFree;
+  $("clearBtn").onclick = () => { clearDrawing(); setBanner("Cleared. Press Draw or One step.", ""); };
+  $("rainbow").onchange = recolour;
+  $("showHcf").onchange = e => $("logTable").classList.toggle("show-hcf", e.target.checked);
+  $("speedChips").addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    document.querySelectorAll("#speedChips .chip").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    S.speed = Number(b.dataset.speed);
+  });
+  function pickStart(el) {
+    if (S.mode === "pPredict" || S.mode === "drawing" || S.playing || S.busy) return;
+    S.start = Number(el.dataset.p); S.startChosen = true;
+    clearDrawing(); setBanner(`Start point is now ${S.start}. Press Draw.`, "");
+  }
+  $("points").addEventListener("click", e => { const el = e.target.closest(".pt"); if (el) pickStart(el); });
+  $("points").addEventListener("keydown", e => {
+    const el = e.target.closest(".pt"); if (!el || (e.key !== "Enter" && e.key !== " ")) return;
+    e.preventDefault(); pickStart(el);
+    const again = document.querySelector(`#points .pt[data-p="${el.dataset.p}"]`); if (again) again.focus();
+  });
+
+  // ---------- Tabs ----------
+  document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", String(x === t)));
+    document.querySelectorAll(".part").forEach(p => p.classList.toggle("active", p.id === t.dataset.part));
+    S.mode = t.dataset.part;
+    S.playing = false;
+    if (S.mode === "pPredict") loadPuzzle(false);
+    else { S.onClose = null; render(); }
+  }));
+
+  // =========================================================
+  // Part 2 · Handbook challenges
+  // =========================================================
+  const CH = [
+    { tag: "Handbook Q1", title: "Start at 2, add 2", load: [12, 2, 2],
+      text: "12 points. Start from 2, add 2 and join to the next point. Keep adding 2 until you reach the starting point. How many steps did it take?",
+      type: "mcq", options: ["Three", "Four", "Five", "Six"], answer: 3,
+      after: "Six steps. The 6 equal lines make a regular hexagon." },
+    { tag: "Handbook Q2", title: "Add 3", load: [12, 3, 3],
+      text: "Now start from any point and add 3 each time. How many steps are needed to reach the starting point?",
+      type: "mcq", options: ["Two", "Three", "Four", "Five"], answer: 2,
+      after: "Four steps: 3 → 6 → 9 → 12 → 3. The shape is a square." },
+    { tag: "Handbook table", title: "Add 4, 5 and 6", load: [12, 4, 4],
+      text: "Repeat: start from 4 and add 4, start from 5 and add 5, start from 6 and add 6. Write the number of steps for each.",
+      type: "nums", fields: [{ q: "Add 4", a: 3, load: [12, 4, 4] }, { q: "Add 5", a: 12, load: [12, 5, 5] }, { q: "Add 6", a: 2, load: [12, 6, 6] }],
+      after: "Add 4: 3 steps, a triangle. Add 5: 12 steps, a 12-pointed star (5 → 10 → 3 → 8 → 1 → 6 → 11 → 4 → 9 → 2 → 7 → 12 → 5). Add 6: 2 steps, just a straight line through the centre." },
+    { tag: "Handbook", title: "Why a star for 5?", load: [12, 5, 5],
+      text: "Why did you get polygons when you added 2, 3 and 4, but a star when you added 5?",
+      type: "mcq", options: ["Because 5 is an odd number", "Because 2, 3 and 4 are factors of 12, but 5 is not", "Because 5 is bigger than 4", "It happens by luck"], answer: 1,
+      after: "2, 3 and 4 are factors of 12. With 5 you must keep going until the total added is a common multiple of 5 and 12. That is 60, so it takes 12 steps and covers every point." },
+    { tag: "Handbook Exploration 1", title: "Steps 7 to 11", load: [12, 7, 7],
+      text: "Add 7, 8, 9, 10 and 11. Each one makes the same shape as a smaller step. Which smaller step?",
+      type: "nums", fields: [{ q: "Step 7 = step", a: 5, load: [12, 7, 7] }, { q: "Step 8 = step", a: 4, load: [12, 8, 8] }, { q: "Step 9 = step", a: 3, load: [12, 9, 9] }, { q: "Step 10 = step", a: 2, load: [12, 10, 10] }, { q: "Step 11 = step", a: 1, load: [12, 11, 11] }],
+      after: "They are reflections of each other. Turn on Colour each line and compare step 2 with step 10: same hexagon, drawn the other way round." },
+    { tag: "Handbook Exploration 1", title: "The general rule", load: null,
+      text: "With m points on the circle, step n makes the same shape as step …",
+      type: "mcq", options: ["n + 1", "2 × n", "m − n", "m + n"], answer: 2,
+      after: "m − n. For 12 points: 5 and 7, 4 and 8, 3 and 9, 2 and 10, 1 and 11." },
+    { tag: "Handbook Exploration 2", title: "Find the squares", load: [16, 4, 4],
+      text: "One circle has 16 points and one has 20 points. Which of these give a square? Choose every one that works.",
+      type: "multi", options: ["16 points, add 4", "16 points, add 12", "20 points, add 5", "20 points, add 15"], loads: [[16, 4, 4], [16, 12, 12], [20, 5, 5], [20, 15, 15]], answer: [0, 1, 2, 3],
+      after: "All four! A square needs 4 steps. 16 ÷ 4 = 4 and 20 ÷ 5 = 4. Then 16 − 4 = 12 and 20 − 5 = 15 make the same squares." },
+    { tag: "Handbook: further exploration", title: "A step that shares a factor", load: [20, 8, 8],
+      text: "20 points, add 8. 8 is not a factor of 20, but 8 and 20 have a common factor. Draw it, then use Start again from a free point until every point is used.",
+      type: "nums", fields: [{ q: "Steps back to start", a: 5 }, { q: "Shapes to use all 20 points", a: 4 }],
+      after: "HCF(20, 8) = 4. The path visits 20 ÷ 4 = 5 points and makes a 5-pointed star. You need 4 copies of it to use all 20 points." },
+    { tag: "Srasta challenge", title: "Through every point", load: [12, 1, 1],
+      text: "12 points. Find EVERY step from 1 to 11 that visits all 12 points in one path.",
+      type: "multi", options: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"], answer: [0, 4, 6, 10],
+      after: "1, 5, 7 and 11. These are the steps that have no common factor with 12 except 1 (HCF = 1)." },
+    { tag: "Srasta challenge", title: "Predict without drawing", load: [24, 9, 9],
+      text: "A circle has 24 points. Step 9. How many steps to get back to the start? Work it out first, then draw to check.",
+      type: "nums", fields: [{ q: "Steps back to start", a: 8 }],
+      after: "HCF(24, 9) = 3, so 24 ÷ 3 = 8 steps. It makes an 8-pointed star." }
+  ];
+  const solved = new Set();
+  function buildChallenges() {
+    const list = $("chList"); list.innerHTML = "";
+    CH.forEach((c, ci) => {
+      const card = document.createElement("div");
+      card.className = "ch"; card.id = "ch" + ci;
+      let body = "";
+      if (c.type === "mcq" || c.type === "multi") {
+        body = `<div class="opts">` + c.options.map((o, oi) =>
+          `<div style="display:flex;gap:6px;align-items:center"><button class="opt" style="flex:1" data-oi="${oi}" aria-pressed="false">${String.fromCharCode(97 + oi)}) ${o}</button>` +
+          (c.loads ? `<button class="btn small" data-load="${oi}">Show</button>` : "") + `</div>`).join("") + `</div>`;
+        if (c.type === "multi") body += `<div class="ch-actions"><button class="btn small blue" data-check="1">Check</button></div>`;
+        if (c.type === "multi" && c.options.length > 6) body = body.replace('class="opts"', 'class="opts" style="grid-template-columns:repeat(6,1fr)"').replace(/\w\) /g, "");
+      } else {
+        body = `<div class="nums">` + c.fields.map((f, fi) =>
+          `<div class="numrow"><span class="q">${f.q}</span><input type="number" inputmode="numeric" data-fi="${fi}" aria-label="${f.q}" />` +
+          (f.load ? `<button class="btn small" data-loadf="${fi}">Show</button>` : "") + `</div>`).join("") +
+          `</div><div class="ch-actions"><button class="btn small blue" data-check="1">Check</button></div>`;
+      }
+      card.innerHTML = `<div class="ch-head"><span class="tag ${c.tag.startsWith("Srasta") ? "blue" : "gold"}">${c.tag}</span><b>${ci + 1}. ${c.title}</b></div>
+        <p>${c.text}</p>
+        ${c.load ? `<div class="ch-actions"><button class="btn small" data-show="1">Show on circle: ${c.load[0]} points, step ${c.load[1]}</button></div>` : ""}
+        ${body}
+        <div class="msg" data-fb hidden aria-live="polite"></div>`;
+      list.appendChild(card);
+
+      const fb = card.querySelector("[data-fb]");
+      const say = (t, k) => { fb.hidden = false; fb.textContent = t; fb.className = "msg " + k; };
+      const win = () => { say("✓ " + c.after, "good"); card.classList.add("solved"); solved.add(ci); $("chProgress").textContent = `${solved.size} of ${CH.length} solved`; };
+      card.addEventListener("click", e => {
+        const t = e.target.closest("button"); if (!t) return;
+        if (t.dataset.show) { setup(c.load[0], c.load[1], c.load[2]); setBanner(`Loaded: ${c.load[0]} points, step ${c.load[1]}, start at ${c.load[2]}. Press Draw.`, "info"); return; }
+        if (t.dataset.load !== undefined) { const L = c.loads[t.dataset.load]; setup(L[0], L[1], L[2]); setBanner(`Loaded: ${L[0]} points, step ${L[1]}. Press Draw.`, "info"); return; }
+        if (t.dataset.loadf !== undefined) { const L = c.fields[t.dataset.loadf].load; setup(L[0], L[1], L[2]); setBanner(`Loaded: ${L[0]} points, step ${L[1]}. Press Draw.`, "info"); return; }
+        if (t.classList.contains("opt")) {
+          const oi = Number(t.dataset.oi);
+          if (c.type === "mcq") {
+            card.querySelectorAll(".opt").forEach(o => o.classList.remove("right", "wrong"));
+            if (oi === c.answer) { t.classList.add("right"); win(); }
+            else { t.classList.add("wrong"); say("✗ Not quite. Draw it on the circle and count again.", "bad"); }
+          } else {
+            t.setAttribute("aria-pressed", String(t.getAttribute("aria-pressed") !== "true"));
+          }
+          return;
+        }
+        if (t.dataset.check) {
+          if (c.type === "multi") {
+            const picked = [...card.querySelectorAll(".opt")].filter(o => o.getAttribute("aria-pressed") === "true").map(o => Number(o.dataset.oi));
+            const ok = picked.length === c.answer.length && c.answer.every(a => picked.includes(a));
+            if (ok) win();
+            else if (!picked.length) say("Choose at least one answer first.", "info");
+            else { const right = picked.filter(p => c.answer.includes(p)).length; say(`✗ Not yet. ${right} of your choices are right` + (picked.length > right ? `, and ${picked.length - right} are wrong` : "") + `. Use Show to test each one.`, "bad"); }
+          } else {
+            let all = true, empty = false;
+            card.querySelectorAll("input").forEach(inp => {
+              const f = c.fields[inp.dataset.fi];
+              inp.classList.remove("right", "wrong");
+              if (inp.value === "") { empty = true; all = false; return; }
+              const good = Number(inp.value) === f.a;
+              inp.classList.add(good ? "right" : "wrong"); if (!good) all = false;
+            });
+            if (all) win(); else say(empty ? "Fill in every box first." : "✗ Some answers are not right yet (red boxes). Draw them and count again.", empty ? "info" : "bad");
+          }
+        }
+      });
+    });
+  }
+
+  // =========================================================
+  // Part 3 · Predict before you draw
+  // =========================================================
+  const P = { level: 1, m: 12, n: 5, all: null, right: 0, tried: 0, streak: 0, waiting: false, last: "" };
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  function newPuzzle() {
+    let m, n, key;
+    do {
+      if (P.level === 1) m = 12;
+      else if (P.level === 2) m = [6, 8, 9, 10, 15, 16, 18, 20][rnd(0, 7)];
+      else m = rnd(5, 24);
+      n = P.level === 3 ? rnd(2, m - 2) : rnd(1, m - 1);
+      key = m + "/" + n;
+    } while (key === P.last);
+    P.last = key; P.m = m; P.n = n;
+  }
+  function loadPuzzle(fresh) {
+    if (fresh || !P.m) newPuzzle();
+    P.all = null; P.waiting = false;
+    $("pzText").innerHTML = `<em>${P.m}</em> points, step <em>${P.n}</em>`;
+    $("pSteps").value = ""; $("pCopies").value = "";
+    $("pCopiesRow").hidden = P.level !== 3;
+    document.querySelectorAll("#pAll .chip").forEach(c => c.setAttribute("aria-pressed", "false"));
+    $("pFeedback").className = "msg"; $("pFeedback").textContent = "Make your prediction first. Then the tool draws it.";
+    $("lockBtn").disabled = false;
+    S.startChosen = false; setup(P.m, P.n, P.n);
+    setBanner("Predict first. The circle is locked until you lock in your answer.", "info");
+  }
+  $("pAll").addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b || P.waiting) return;
+    document.querySelectorAll("#pAll .chip").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    P.all = b.dataset.v === "yes";
+  });
+  $("levelChips").addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    document.querySelectorAll("#levelChips .chip").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    P.level = Number(b.dataset.level); loadPuzzle(true);
+  });
+  $("nextPz").onclick = () => loadPuzzle(true);
+  $("lockBtn").onclick = () => {
+    if (P.waiting) return;
+    const steps = Number($("pSteps").value), copies = Number($("pCopies").value);
+    if (!$("pSteps").value || P.all === null || (P.level === 3 && !$("pCopies").value)) {
+      $("pFeedback").className = "msg bad"; $("pFeedback").textContent = "Answer every question before you lock in."; return;
+    }
+    P.waiting = true; $("lockBtn").disabled = true;
+    $("pFeedback").className = "msg"; $("pFeedback").textContent = "Locked in. Watch the drawing…";
+    clearDrawing();
+    S.onClose = info => {
+      const okSteps = steps === info.steps, okAll = P.all === info.all, okCopies = P.level !== 3 || copies === info.copies;
+      const ok = okSteps && okAll && okCopies;
+      P.tried++; if (ok) { P.right++; P.streak++; } else P.streak = 0;
+      $("pRight").textContent = P.right; $("pTried").textContent = P.tried; $("pStreak").textContent = P.streak;
+      const parts = [`${info.steps} steps (you said ${steps}) ${okSteps ? "✓" : "✗"}`, `every point: ${info.all ? "yes" : "no"} ${okAll ? "✓" : "✗"}`];
+      if (P.level === 3) parts.push(`${info.copies} shape${info.copies > 1 ? "s" : ""} to use every point ${okCopies ? "✓" : "✗"}`);
+      $("pFeedback").className = "msg " + (ok ? "good" : "bad");
+      $("pFeedback").textContent = (ok ? "Spot on! " : "Not quite. ") + parts.join(" · ") + `. It is a ${info.shape.toLowerCase()}. HCF(${P.m}, ${P.n}) = ${info.copies}.`;
+      if (P.streak === 3) $("pFeedback").textContent += " Three in a row: try the next level!";
+    };
+    // Draw even though the controls are locked.
+    const wasMode = S.mode; S.mode = "drawing"; play();
+    const wait = setInterval(() => { if (!S.playing && !S.busy) { clearInterval(wait); if (S.mode === "drawing") S.mode = wasMode; render(); } }, 100);
+  };
+
+  // ---------- Start ----------
+  buildChallenges();
+  setup(12, 2, 2);
+  S.startChosen = false;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mirror &amp; Fold Lab · Grade 3 · CTAI Lab Portal</title>
+<style id="srasta-brand">
+/* Srasta Solutions · CTAI Lab Portal · shared styles
+   Brand tokens: Video/brand/tokens.json (tech style), light cream work areas. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap");
+
+:root {
+  --canvas: #FAF9F5;
+  --surface: #FFFEFB;
+  --surface-2: #F3EFE6;
+  --surface-3: #E9E3D7;
+  --ink: #141413;
+  --ink-2: #3F3C38;
+  --muted: #6B6660;
+  --line: rgba(20, 20, 19, 0.12);
+  --line-strong: rgba(20, 20, 19, 0.22);
+  --dark: #181715;
+
+  --gold: #F5C518;
+  --gold-bright: #FACC15;
+  --gold-text: #B45309;
+  --gold-tint: rgba(245, 197, 24, 0.22);
+  --cobalt: #2563EB;
+  --cobalt-deep: #1D4ED8;
+  --cobalt-tint: rgba(37, 99, 235, 0.10);
+  --good: #15803D;
+  --good-tint: rgba(21, 128, 61, 0.12);
+  --bad: #B91C1C;
+  --bad-tint: rgba(185, 28, 28, 0.10);
+
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--font-body);
+  background: var(--canvas);
+  color: var(--ink);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1.15; margin: 0; }
+p { margin: 0; }
+button { font: inherit; }
+a { color: var(--cobalt); }
+
+/* ---------- Header bar (dark, holds the logo) ---------- */
+.topbar {
+  background: var(--dark);
+  color: #F8FAFC;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 24px;
+  min-height: 60px;
+}
+.topbar .logo { height: 40px; width: auto; display: block; }
+.topbar .divider { width: 1px; align-self: stretch; background: rgba(248, 250, 252, 0.16); margin: 6px 0; }
+.topbar .crumb { font-family: var(--font-display); font-weight: 600; font-size: 1rem; color: #F8FAFC; }
+.topbar .crumb small { display: block; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: #A1A8B8; font-weight: 500; }
+.topbar .spacer { flex: 1; }
+.topbar a.back {
+  color: #F8FAFC; text-decoration: none; font-weight: 600; font-size: 0.9rem;
+  border: 1px solid rgba(248, 250, 252, 0.22); border-radius: 999px; padding: 6px 14px;
+}
+.topbar a.back:hover { border-color: var(--gold); color: var(--gold); }
+body.embed .topbar { display: none; }
+
+/* ---------- Layout ---------- */
+.wrap { max-width: 1240px; margin: 0 auto; padding: 24px; }
+.eyebrow {
+  font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--gold-text); font-weight: 700;
+}
+.lede { color: var(--ink-2); font-size: 1.02rem; max-width: 70ch; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 18px; }
+.panel h3 { font-size: 1.05rem; margin-bottom: 10px; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+  font-weight: 600; font-size: 0.95rem; padding: 10px 18px; border-radius: 999px; cursor: pointer;
+  transition: transform 0.16s var(--ease), background 0.16s, border-color 0.16s;
+}
+.btn:hover { border-color: var(--ink); }
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.btn.primary { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+.btn.primary:hover { background: var(--gold-bright); }
+.btn.blue { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
+.btn.blue:hover { background: var(--cobalt-deep); }
+.btn.small { padding: 6px 12px; font-size: 0.85rem; }
+.btn:focus-visible, .chip:focus-visible, .tab:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+
+/* ---------- Tabs / chips ---------- */
+.tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--surface-2); border-radius: 999px; border: 1px solid var(--line); flex-wrap: wrap; }
+.tab {
+  border: 0; background: transparent; padding: 8px 16px; border-radius: 999px; font-weight: 600; color: var(--muted); cursor: pointer;
+}
+.tab[aria-selected="true"] { background: var(--ink); color: var(--canvas); }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-strong); background: var(--surface);
+  border-radius: 999px; padding: 6px 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; color: var(--ink-2);
+}
+.chip[aria-pressed="true"] { background: var(--cobalt-tint); border-color: var(--cobalt); color: var(--cobalt-deep); }
+
+.tag {
+  display: inline-block; font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 6px; font-weight: 700; background: var(--surface-2); color: var(--ink-2);
+}
+.tag.gold { background: var(--gold-tint); color: var(--gold-text); }
+.tag.blue { background: var(--cobalt-tint); color: var(--cobalt-deep); }
+.tag.good { background: var(--good-tint); color: var(--good); }
+
+.num { font-family: var(--font-mono); font-weight: 700; }
+
+/* ---------- Message strip ---------- */
+.msg {
+  border-radius: var(--r-sm); padding: 10px 14px; font-weight: 500; background: var(--surface-2); color: var(--ink-2);
+  border: 1px solid var(--line);
+}
+.msg.good { background: var(--good-tint); color: var(--good); border-color: rgba(21,128,61,.3); }
+.msg.bad { background: var(--bad-tint); color: var(--bad); border-color: rgba(185,28,28,.25); }
+.msg.info { background: var(--cobalt-tint); color: var(--cobalt-deep); border-color: rgba(37,99,235,.25); }
+
+details.learn { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+details.learn summary { cursor: pointer; padding: 14px 18px; font-weight: 700; font-family: var(--font-display); }
+details.learn > div { padding: 0 18px 18px; color: var(--ink-2); }
+details.learn ul { margin: 8px 0; padding-left: 20px; }
+
+table.log { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+table.log th, table.log td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+table.log th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+</style>
+<script id="srasta-registry">
+/* CTAI Lab Portal registry: every grade and session from SESSION_MAP.md.
+   status: "ready" = portal tool built · "external" = runs on another site (guide in the session pack)
+           "planned" = not built yet.  Add new tools here; the portal home page reads this list. */
+window.CTAI_REGISTRY = {
+  grades: [
+    { grade: 3, strand: "CTAI", sessions: [
+      { n: 1, title: "Secret Codes", blurb: "Caesar cipher wheel: encode, decode, then crack an unknown shift.", chapters: "Ch 1 What's in a Name?", tool: "Cipher Wheel", status: "ready", href: "tools/g3-cipher-wheel/index.html" },
+      { n: 2, title: "Robo Rabbit", blurb: "Plan, run and debug arrow programs on a grid.", chapters: "Ch 3, 4, 10, 14", tool: "Grid Robot", status: "ready", href: "tools/g3-grid-robot/index.html" },
+      { n: 3, title: "Mirror & Fold Lab", blurb: "Mirror pictures, fold and punch paper, and see block towers from every side.", chapters: "Ch 2, 5, 8, 14", tool: "Mirror & Fold Lab", status: "ready", href: "tools/g3-mirror-fold/index.html" }
+    ]},
+    { grade: 4, strand: "CTAI", sessions: [
+      { n: 1, title: "Parity Magic", blurb: "How computers catch errors: find the flipped coin.", chapters: "Ch 3 Patterns Around Us", tool: "Parity Grid", status: "ready", href: "tools/g4-parity-grid/index.html" },
+      { n: 2, title: "Sorting Network", blurb: "Numbers race through compare-and-swap gates.", chapters: "Ch 4 Thousands Around Us", tool: "Sorting Network", status: "ready", href: "tools/g4-sorting-network/index.html" },
+      { n: 3, title: "Button Machines", blurb: "Input → rule → output, then build one in Scratch.", chapters: "Ch 7, 9, 10", tool: "Rule Machine → Scratch", status: "ready", href: "tools/g4-rule-machine/index.html" }
+    ]},
+    { grade: 5, strand: "CTAI & ML", sessions: [
+      { n: 1, title: "Find the Fake Coin", blurb: "One by one, halving or splitting into three: how computers search.", chapters: "Ch 8 Weight and Capacity", tool: "Fake Coin Finder", status: "ready", href: "tools/g5-fake-coin/index.html" },
+      { n: 2, title: "Guess the Rule", blurb: "Learn rules from examples, then watch a computer learn yours.", chapters: "Ch 6, 7, 9", tool: "Rule Learner", status: "ready", href: "tools/g5-rule-learner/index.html" },
+      { n: 3, title: "Cat vs Dog Classifier", blurb: "Train your first AI model on photos and try to fool it.", chapters: "Ch 7, 15", tool: "Teachable Machine", status: "external", href: "https://teachablemachine.withgoogle.com/train/image" }
+    ]},
+    { grade: 6, strand: "CTAI & ML", sessions: [
+      { n: 1, title: "Star Pattern Studio", blurb: "Step around a circle of points: which steps make stars?", chapters: "CT Ch 5 Prime Time", tool: "Circle Stars → Scratch", status: "ready", href: "tools/g6-circle-stars/index.html" },
+      { n: 2, title: "AI Plant Classification", blurb: "Train a multi-class plant classifier on real data.", chapters: "AI Ch 1–2, CT Ch 4", tool: "Teachable Machine", status: "external", href: "https://teachablemachine.withgoogle.com/train/image" },
+      { n: 3, title: "Kindness Detector", blurb: "An AI that reads messages, inside a Scratch chat app.", chapters: "AI Ch 3–4", tool: "ML for Kids + Scratch", status: "external", href: "https://machinelearningforkids.co.uk" }
+    ]},
+    { grade: 7, strand: "CTAI & ML", sessions: [
+      { n: 1, title: "Binary & Pixels", blurb: "Punch cards, binary messages and pixel images.", chapters: "CT Ch 3, 6", tool: "Punch Cards + Pixel Encoder", status: "ready", href: "tools/g7-binary-pixels/index.html" },
+      { n: 2, title: "Rock Paper Scissors AI", blurb: "Live computer vision: play against your own model.", chapters: "AI Ch 1–2", tool: "Teachable Machine", status: "external", href: "https://teachablemachine.withgoogle.com/train/image" },
+      { n: 3, title: "Predict It", blurb: "A number-based model that predicts, plus charts.", chapters: "AI Ch 1, 3", tool: "ML for Kids + Scratch", status: "external", href: "https://machinelearningforkids.co.uk" }
+    ]},
+    { grade: 8, strand: "CTAI & ML", sessions: [
+      { n: 1, title: "Rules vs Data", blurb: "Clean data, write rules, measure accuracy.", chapters: "AI Ch 1, CT Ch 5", tool: "Rule Builder & Accuracy Lab", status: "ready", href: "tools/g8-rules-vs-data/index.html" },
+      { n: 2, title: "AI Project Lifecycle", blurb: "A waste-sorter from problem to reflection.", chapters: "AI Ch 1–2", tool: "Teachable Machine + Lifecycle Canvas", status: "ready", href: "tools/g8-lifecycle-canvas/index.html" },
+      { n: 3, title: "Bias Audit: Fix the Model", blurb: "Break a model with lopsided data, then fix it.", chapters: "AI Ch 3–4", tool: "Teachable Machine + Bias Results Sheet", status: "ready", href: "tools/g8-bias-results/index.html" }
+    ]}
+  ]
+};
+
+/* Shared helper: ?embed=1 hides the header bar when a tool sits inside the LMS. */
+(function () {
+  if (new URLSearchParams(location.search).get("embed") === "1") {
+    document.documentElement.classList.add("embed");
+    document.addEventListener("DOMContentLoaded", function () { document.body.classList.add("embed"); });
+  }
+})();
+
+</script>
+<style>
+  .intro { margin-bottom: 14px; }
+  .intro h1 { font-size: 2rem; margin: 4px 0 6px; }
+  .tabbar { margin-bottom: 12px; }
+  .tab { font-size: 1.02rem; padding: 10px 18px; }
+  .levels { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .levels .chip { font-size: .92rem; padding: 8px 13px; }
+  .chip.done { border-color: var(--good); color: var(--good); }
+  .chip .star { color: var(--gold-text); }
+  .chip.big { font-size: 1rem; padding: 9px 15px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
+
+  .stage { padding: 18px; display: grid; gap: 12px; }
+  .lvl-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+  .lvl-head h2 { font-size: 1.4rem; }
+  .src { font-size: .8rem; color: var(--muted); margin-left: auto; }
+  .stage .msg { font-size: 1.05rem; }
+  .part { display: none; }
+  .part.active { display: grid; gap: 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
+  .btn.lg { font-size: 1.1rem; padding: 12px 24px; }
+  .ask { font: 700 1.15rem var(--font-display); text-align: center; }
+  .board-wrap { display: flex; justify-content: center; padding: 6px 0; }
+
+  /* ---- Mirror Draw ---- */
+  .palette { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
+  .swatch { width: 56px; height: 56px; border-radius: 50%; border: 3px solid var(--surface); background: var(--sw); box-shadow: 0 0 0 2px var(--line-strong); cursor: pointer; padding: 0; }
+  .swatch[aria-pressed="true"] { box-shadow: 0 0 0 4px var(--ink); }
+  .swatch.eraser { background: var(--surface); width: auto; border-radius: 999px; padding: 0 16px; font-weight: 700; border-color: var(--surface); }
+  .swatch:focus-visible, .mcell:focus-visible, .pcell:focus-visible, .opt:focus-visible, .fcell:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+  .mgrid { --mc: 58px; position: relative; display: grid; grid-template-columns: repeat(6, var(--mc)); gap: 3px; padding: 8px; background: var(--dark); border-radius: var(--r-md); touch-action: none; user-select: none; }
+  .mcell { width: var(--mc); height: var(--mc); border: 0; border-radius: 7px; background: var(--surface); cursor: pointer; padding: 0; position: relative; font: 700 1.5rem var(--font-display); }
+  .mcell.given { background: var(--surface-3); cursor: not-allowed; }
+  .mcell[data-c="b"] { background: var(--cobalt); }
+  .mcell[data-c="g"] { background: var(--gold); }
+  .mcell[data-c="k"] { background: #4A4640; }
+  .mcell.miss { box-shadow: inset 0 0 0 4px var(--bad); }
+  .mcell.miss::after { content: "?"; color: var(--bad); }
+  .mcell.wrong { box-shadow: inset 0 0 0 4px var(--bad); }
+  .mcell.wrong::after { content: "✗"; color: #fff; text-shadow: 0 0 3px var(--bad); }
+  .mline { position: absolute; background: var(--gold); border-radius: 3px; pointer-events: none; z-index: 2; }
+  .mline.v { top: 2px; bottom: 2px; left: calc(50% - 3px); width: 6px; }
+  .mline.h { left: 2px; right: 2px; top: calc(50% - 3px); height: 6px; }
+  .axis-pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; font-weight: 600; }
+  .lcard { display: flex; align-items: center; justify-content: center; gap: 0; }
+  .lbox { width: 170px; height: 200px; display: flex; align-items: center; justify-content: center; background: var(--surface-2); border-radius: var(--r-md); font: 700 4rem var(--font-display); color: var(--muted); }
+  .lbox svg { width: 110px; height: 160px; color: var(--ink); }
+  .lbox.mirror svg { color: var(--cobalt-deep); animation: flipin .6s var(--ease); }
+  @keyframes flipin { from { transform: scaleX(0); } }
+  .lmirror { width: 8px; height: 220px; background: var(--gold); border-radius: 4px; margin: 0 14px; }
+  .lprog { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .lprog span { min-width: 40px; text-align: center; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line-strong); font: 700 1rem var(--font-display); }
+  .lprog span.now { background: var(--gold); border-color: var(--gold); }
+  .lprog span.r { background: var(--good-tint); color: var(--good); border-color: var(--good); }
+  .lprog span.w { background: var(--bad-tint); color: var(--bad); border-color: var(--bad); }
+
+  /* ---- Fold & Punch ---- */
+  .shape-svg { width: 280px; height: 280px; }
+  .shape-svg .foldline, .foldline { stroke: var(--cobalt); stroke-width: 3; stroke-dasharray: 8 6; }
+  .shape-svg .halfp path, .shape-svg .halfp circle { fill: var(--gold); stroke: var(--dark); stroke-width: 3; }
+  .shape-svg .flap path { fill: #FBE38A; stroke: var(--dark); stroke-width: 3; stroke-dasharray: 6 5; }
+  .flap { transform-box: view-box; transform-origin: 100px 100px; transition: transform 1s var(--ease); }
+  .flap.open { transform: scale(-1, 1); }
+  .opts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .opts.nums { grid-template-columns: repeat(4, minmax(0, 120px)); justify-content: center; }
+  .opt { position: relative; border: 2px solid var(--line-strong); border-radius: var(--r-md); background: var(--surface); padding: 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font: 700 1.05rem var(--font-display); color: var(--ink); }
+  .opt:hover { border-color: var(--ink); }
+  .opt svg { width: 100%; max-width: 130px; height: auto; }
+  .opt .ol { position: absolute; top: 6px; left: 8px; font: 700 .8rem var(--font-mono); color: var(--muted); }
+  .opt.num { font-size: 2.2rem; padding: 18px 10px; }
+  .opt.right { border-color: var(--good); background: var(--good-tint); box-shadow: 0 0 0 2px var(--good); }
+  .opt.wrong { border-color: var(--bad); background: var(--bad-tint); opacity: .7; }
+  .opt.picked { box-shadow: 0 0 0 3px var(--cobalt); }
+  .opt:disabled { cursor: default; }
+  .opt-shape svg { max-width: 64px; }
+  .opts svg.shp path, .opts svg.shp circle, .opts svg.shp ellipse, .opts svg.shp rect { fill: var(--gold); stroke: var(--dark); stroke-width: 3; }
+
+  .sheet { --cs: 64px; position: relative; }
+  .shalf { position: absolute; display: grid; transition: transform 1s var(--ease), opacity 1s; }
+  .shalf.bot { transform-origin: center top; }
+  .shalf.rgt { transform-origin: left center; }
+  .shalf.bot.folded { transform: scaleY(-1); opacity: .82; }
+  .shalf.rgt.folded { transform: scaleX(-1); opacity: .82; }
+  .scell { width: var(--cs); height: var(--cs); border: 2px solid var(--dark); margin: -1px; display: flex; align-items: center; justify-content: center; font: 700 .8rem var(--font-mono); color: rgba(255,255,255,.85); background: var(--surface); }
+  .scell svg { width: 70%; height: 70%; }
+  .scell svg path, .scell svg circle, .scell svg rect { fill: var(--cobalt); stroke: var(--dark); stroke-width: 4; }
+  .smark { position: absolute; width: var(--cs); height: var(--cs); display: flex; align-items: center; justify-content: center; z-index: 3; pointer-events: none; }
+  .smark b { background: var(--good); color: #fff; border-radius: 50%; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; box-shadow: 0 0 0 3px #fff; }
+  .sline { position: absolute; z-index: 4; pointer-events: none; }
+  .sline.h { left: -26px; right: -26px; height: 0; border-top: 4px dashed var(--bad); }
+  .sline.v { top: -26px; bottom: -26px; width: 0; border-left: 4px dashed var(--bad); }
+  .sline span { position: absolute; font: 700 1rem var(--font-display); color: var(--bad); }
+
+  .paper-area { --pc: 50px; display: flex; justify-content: center; padding: 6px 0; min-height: calc(var(--pc) * 6 + 12px); }
+  .paper { position: relative; width: calc(var(--pc) * 6); height: calc(var(--pc) * 6); }
+  .piece, .piece-group { position: absolute; }
+  .piece { background-color: #FFFEFB; background-image: linear-gradient(to right, rgba(20,20,19,.10) 1px, transparent 1px), linear-gradient(to bottom, rgba(20,20,19,.10) 1px, transparent 1px); background-size: var(--pc) var(--pc); box-shadow: inset 0 0 0 2px var(--dark); }
+  .fx { transform-origin: left center; transform: scaleX(-1); transition: transform 1s var(--ease); }
+  .fy { transform-origin: center top; transform: scaleY(-1); transition: transform 1s var(--ease); }
+  .fx.open, .fy.open { transform: none; }
+  .hole { position: absolute; width: var(--pc); height: var(--pc); display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .hole svg { width: 72%; height: 72%; }
+  .hole svg * , .fcell svg * { fill: var(--dark); }
+  .fpaper { display: grid; width: max-content; margin: 0 auto; background: #FFFEFB; box-shadow: inset 0 0 0 2px var(--dark); }
+  .fpaper.fold-V, .fpaper.fold-VH { border-right: 5px dashed var(--cobalt); }
+  .fpaper.fold-H, .fpaper.fold-VH { border-bottom: 5px dashed var(--cobalt); }
+  .fcell { width: var(--pc); height: var(--pc); border: 1px solid rgba(20,20,19,.10); background: transparent; padding: 0; cursor: crosshair; display: flex; align-items: center; justify-content: center; }
+  .fcell:hover:not(:disabled) { background: var(--gold-tint); }
+  .fcell:disabled { cursor: default; }
+  .fcell svg { width: 72%; height: 72%; }
+  .layers { text-align: center; font-size: .92rem; color: var(--ink-2); }
+  .layers b { color: var(--cobalt-deep); }
+
+  /* ---- Block Views ---- */
+  .blk-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .iso-card { background: var(--surface-2); border-radius: var(--r-md); padding: 8px; display: flex; justify-content: center; }
+  .iso-card svg { width: 100%; max-width: 420px; height: auto; }
+  .iso-floor { fill: #E9E3D6; stroke: #A79E8E; stroke-width: 1.5; stroke-linejoin: round; }
+  .iso-base { fill: none; stroke: #6F675A; stroke-width: 2.5; stroke-linejoin: round; }
+  .iso-edge { stroke: #6F675A; stroke-width: 1; stroke-linejoin: round; }
+  .iso-edge.e0 { fill: #CFC6B4; } .iso-edge.e1 { fill: #A99E88; }
+  .iso-top { fill: var(--gold); stroke: var(--dark); stroke-width: 1.6; stroke-linejoin: round; }
+  .iso-front { fill: var(--cobalt); stroke: var(--dark); stroke-width: 1.6; stroke-linejoin: round; }
+  .iso-side { fill: #4A4640; stroke: var(--dark); stroke-width: 1.6; stroke-linejoin: round; }
+  .eye rect { rx: 8; }
+  .eye text { font: 700 13px var(--font-display); fill: #fff; }
+  .blk-side { display: grid; gap: 12px; align-content: start; }
+  .vsvg { width: 100%; height: auto; }
+  .vt-on { fill: var(--gold); stroke: var(--dark); stroke-width: 1; }
+  .vf-on { fill: var(--cobalt); stroke: var(--dark); stroke-width: 1; }
+  .vs-on { fill: #4A4640; stroke: var(--dark); stroke-width: 1; }
+  .v-off { fill: var(--surface); stroke: rgba(20,20,19,.18); stroke-width: 1; stroke-dasharray: 2 2; }
+  .v-base { stroke: var(--dark); stroke-width: 2; }
+  .v-lab { font: 700 7px var(--font-body); fill: var(--muted); text-anchor: middle; }
+  .v-frontbar { fill: var(--cobalt); }
+  .v-num { font: 700 11px var(--font-mono); fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+  .views-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .views-row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vcard { background: var(--surface-2); border-radius: var(--r-sm); padding: 6px; text-align: center; font-size: .8rem; font-weight: 700; color: var(--ink-2); }
+  .vcard svg { max-width: 110px; }
+  .vcard.match { box-shadow: inset 0 0 0 2px var(--good); }
+  .vcard.nomatch { box-shadow: inset 0 0 0 2px var(--line-strong); }
+  .pad-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .pad { display: grid; grid-template-columns: repeat(3, 70px); gap: 6px; padding: 8px; background: var(--dark); border-radius: var(--r-md); }
+  .pcell { height: 70px; border-radius: 12px; border: 0; background: var(--surface); font: 700 1.9rem var(--font-mono); cursor: pointer; padding: 0; color: var(--ink); }
+  .pcell[data-h="1"] { background: #FBE38A; }
+  .pcell[data-h="2"] { background: #F7CF45; }
+  .pcell[data-h="3"] { background: var(--gold-text); color: #fff; }
+  .pcell.bad { box-shadow: inset 0 0 0 4px var(--bad); }
+  .pad-front { background: var(--cobalt); color: #fff; font: 700 .75rem var(--font-mono); letter-spacing: .12em; border-radius: 6px; padding: 2px 30px; }
+  .counts { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+  .counts div { display: flex; align-items: baseline; gap: 6px; }
+  .counts .big { font: 700 1.9rem var(--font-display); line-height: 1; }
+  .counts span { color: var(--muted); font-weight: 600; }
+  .target-title { font-weight: 700; text-align: center; }
+
+  /* ---- Side panel ---- */
+  .side { display: grid; gap: 14px; }
+  .scores { display: grid; gap: 8px; }
+  .scores .srow { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 8px 10px; border-radius: var(--r-sm); background: var(--surface-2); }
+  .scores .srow.on { box-shadow: inset 0 0 0 2px var(--ink); }
+  .scores b { font-family: var(--font-mono); font-size: 1.1rem; }
+  .scores small { color: var(--muted); font-weight: 600; }
+  .log-wrap { max-height: 300px; overflow: auto; }
+  .r-win { color: var(--good); font-weight: 700; }
+  .r-fail { color: var(--bad); font-weight: 700; }
+  .learn-row { margin-top: 18px; display: grid; gap: 12px; }
+
+  @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) {
+    .blk-layout { grid-template-columns: 1fr; }
+    .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mgrid { --mc: 44px; }
+    .paper-area { --pc: 40px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <img class="logo" src="data:image/png;base64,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" alt="Srasta Solutions" />
+  <span class="divider"></span>
+  <span class="crumb"><small>Grade 3 · Session 3</small>Mirror &amp; Fold Lab</span>
+  <span class="spacer"></span>
+  <a class="back" href="../../index.html?grade=3">← All activities</a>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <span class="eyebrow">Abstraction: see it a new way · CBSE CT Ch 2 Toy Joy, Ch 5 Fun with Shapes, Ch 8 Fair Share, Ch 14 The Surajkund Fair</span>
+    <h1>Can you see it from the other side?</h1>
+    <p class="lede">Make a <b>mirror</b> picture. <b>Fold</b> paper and guess where the holes go. Look at block towers from the <b>top</b>, the <b>front</b> and the <b>side</b>.</p>
+  </section>
+
+  <div class="tabs tabbar" role="tablist" id="tabs" aria-label="Parts">
+    <button class="tab" role="tab" data-tab="mir" aria-selected="true">1 · Mirror Draw</button>
+    <button class="tab" role="tab" data-tab="fold" aria-selected="false">2 · Fold &amp; Punch</button>
+    <button class="tab" role="tab" data-tab="blk" aria-selected="false">3 · Block Views</button>
+  </div>
+  <div class="levels" id="levels" aria-label="Levels"></div>
+
+  <div class="layout">
+    <section class="card stage" aria-live="polite">
+      <div class="lvl-head"><span class="tag blue" id="lvlTag">Level 1</span><h2 id="lvlName">…</h2><span class="src" id="lvlSrc"></span></div>
+      <div class="msg info" id="msg">…</div>
+      <div class="part active" id="part-mir"></div>
+      <div class="part" id="part-fold"></div>
+      <div class="part" id="part-blk"></div>
+    </section>
+
+    <aside class="side">
+      <div class="panel">
+        <h3>Our score</h3>
+        <div class="scores" id="scores"></div>
+      </div>
+      <div class="panel">
+        <h3>Our log</h3>
+        <div class="log-wrap">
+          <table class="log">
+            <thead><tr><th>#</th><th>Part</th><th>Lvl</th><th>What happened</th></tr></thead>
+            <tbody id="logBody"><tr><td colspan="4" style="color:var(--muted)">Your work shows up here.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="learn-row">
+    <details class="learn">
+      <summary>Big idea: computers must "see" from many sides (open in the discussion)</summary>
+      <div>
+        <p>Today you saw one thing in new ways: in a <b>mirror</b>, <b>folded</b>, and from the <b>top</b>, <b>front</b> and <b>side</b>. Picking the view that helps, and leaving out the rest, is called <b>abstraction</b>.</p>
+        <ul>
+          <li><b>Robot cameras</b> see only one side at a time. A robot vacuum sees the front of a sofa, not the back. Like your hidden cubes, it must think about the parts it cannot see.</li>
+          <li><b>3D printers</b> build a toy layer by layer, from a plan with numbers. Your "build from the map" level is a tiny 3D-printer plan.</li>
+          <li><b>Maps</b> on a phone show a city from the top. Street pictures show it from the front. Both are views of the same place.</li>
+          <li><b>Mirrors and folds</b> follow a rule: left becomes right, but nothing else moves. A computer uses the same rule to flip a selfie or check if a shape is symmetric.</li>
+        </ul>
+        <p>When a computer knows the rule, it can guess the other side without seeing it. That is what you did when you guessed the holes before you opened the paper.</p>
+      </div>
+    </details>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+
+  /* CORE START */
+  const W = 6, H = 6; // Mirror grid and punch paper are both 6 x 6 cells.
+
+  // ---------- Mirror Draw ----------
+  // axis: "v" = up-down mirror line (left half given), "h" = flat line (top half given), "vh" = both (top-left quarter given).
+  function isGiven(x, y, axis) {
+    return (axis.indexOf("v") < 0 || x < W / 2) && (axis.indexOf("h") < 0 || y < H / 2);
+  }
+  function sourceCell(x, y, axis) {
+    return [axis.indexOf("v") >= 0 && x >= W / 2 ? W - 1 - x : x, axis.indexOf("h") >= 0 && y >= H / 2 ? H - 1 - y : y];
+  }
+  // pattern: rows of colour letters ("." = empty). grid: the student's grid (array of arrays).
+  function mirrorCheck(pattern, grid, axis) {
+    const missing = [], wrong = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (isGiven(x, y, axis)) continue;
+      const s = sourceCell(x, y, axis), want = pattern[s[1]][s[0]], got = grid[y][x];
+      if (got === want) continue;
+      if (got === ".") missing.push([x, y]); else wrong.push([x, y]);
+    }
+    return { missing, wrong, ok: !missing.length && !wrong.length };
+  }
+  // Live mirror: every cell that copies (x, y).
+  function mirrorTwins(x, y, axis) {
+    const out = [[x, y]], v = axis.indexOf("v") >= 0, h = axis.indexOf("h") >= 0;
+    if (v) out.push([W - 1 - x, y]);
+    if (h) out.push([x, H - 1 - y]);
+    if (v && h) out.push([W - 1 - x, H - 1 - y]);
+    return out;
+  }
+
+  // ---------- Fold & Punch ----------
+  // fold: "V" = right half folded over the left; "H" = bottom half folded up over the top; "VH" = V, then H.
+  // A hole is {x, y, s}: s = "o" (round) or a triangle cut "bl" "br" "tl" "tr" (the corner where its square angle sits).
+  const mirLR = s => s === "o" ? "o" : s[0] + (s[1] === "l" ? "r" : "l");
+  const mirUD = s => s === "o" ? "o" : (s[0] === "t" ? "b" : "t") + s[1];
+  function foldSize(fold) { return { w: fold.indexOf("V") >= 0 ? W / 2 : W, h: fold.indexOf("H") >= 0 ? H / 2 : H }; }
+  function holeKey(list) { return list.map(o => o.x + "," + o.y + "," + o.s).sort().join(" "); }
+  function uniqHoles(list) {
+    const seen = new Set();
+    return list.filter(o => { const k = o.x + "," + o.y + "," + o.s; if (seen.has(k)) return false; seen.add(k); return true; });
+  }
+  // Holes are punched on the folded paper (folded coordinates = the part that never moves).
+  // Opening a fold adds a mirror copy; flipShapes=false keeps shapes unflipped (a wrong-answer option).
+  function unfoldWith(holes, fold, flipShapes) {
+    let out = holes.map(o => ({ x: o.x, y: o.y, s: o.s }));
+    if (fold.indexOf("H") >= 0) out = out.concat(out.map(o => ({ x: o.x, y: H - 1 - o.y, s: flipShapes ? mirUD(o.s) : o.s })));
+    if (fold.indexOf("V") >= 0) out = out.concat(out.map(o => ({ x: W - 1 - o.x, y: o.y, s: flipShapes ? mirLR(o.s) : o.s })));
+    return uniqHoles(out);
+  }
+  function unfold(holes, fold) { return unfoldWith(holes, fold, true); }
+  function shuffle(arr, rnd) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  // The right answer plus 3 different wrong ones (common mistakes first).
+  function punchOptions(holes, fold, rnd) {
+    rnd = rnd || Math.random;
+    const right = unfold(holes, fold), v = fold.indexOf("V") >= 0, hz = fold.indexOf("H") >= 0;
+    const cands = [holes.map(o => ({ x: o.x, y: o.y, s: o.s }))];           // forgot to open it
+    let slid = holes.map(o => ({ x: o.x, y: o.y, s: o.s }));                // slid across, not flipped
+    if (hz) slid = slid.concat(slid.map(o => ({ x: o.x, y: o.y + H / 2, s: o.s })));
+    if (v) slid = slid.concat(slid.map(o => ({ x: o.x + W / 2, y: o.y, s: o.s })));
+    cands.push(slid);
+    if (v && hz) { cands.push(unfold(holes, "V")); cands.push(unfold(holes, "H")); } // opened only one fold
+    else cands.push(unfold(holes, v ? "H" : "V"));                          // wrong fold line
+    cands.push(unfoldWith(holes, fold, false));                             // shapes not flipped
+    right.forEach((o, i) => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(d => { // one copy one step off
+      const nx = o.x + d[0], ny = o.y + d[1];
+      if (nx < 0 || ny < 0 || nx >= W || ny >= H || right.some(q => q.x === nx && q.y === ny)) return;
+      cands.push(right.map((q, j) => j === i ? { x: nx, y: ny, s: q.s } : q));
+    }));
+    const seen = new Set([holeKey(right)]), wrong = [];
+    for (const c of cands) {
+      const u = uniqHoles(c), k = holeKey(u);
+      if (seen.has(k)) continue;
+      seen.add(k); wrong.push(u);
+      if (wrong.length === 3) break;
+    }
+    const options = shuffle([right].concat(wrong), rnd);
+    return { options, answer: options.indexOf(right) };
+  }
+  // Fold a grid of colours along its flat middle line: how many same-colour pairs land on each other?
+  function foldPairs(rows) {
+    let n = 0;
+    for (let r = 0; r < rows.length / 2; r++) for (let x = 0; x < rows[r].length; x++) if (rows[r][x] === rows[rows.length - 1 - r][x]) n++;
+    return n;
+  }
+  // Fold a sheet along its up-down middle line: which shapes land on an identical shape?
+  function meetingShapes(items, cols) {
+    return items.filter(a => a.x < cols / 2 && items.some(b => b.shape === a.shape && b.x === cols - 1 - a.x && b.y === a.y)).map(a => a.shape);
+  }
+
+  // ---------- Block Views ----------
+  // h[r][c] = tower height (0-3) on a 3 x 3 base. r = 0 back row ... 2 front row; c = 0 left ... 2 right.
+  // Front view: columns left to right = c 0,1,2. Side view (from the right): left to right = front row, middle, back row.
+  function views(h) {
+    return {
+      top: h.map(row => row.map(v => v > 0 ? 1 : 0)),
+      front: [0, 1, 2].map(c => Math.max(h[0][c], h[1][c], h[2][c])),
+      side: [2, 1, 0].map(r => Math.max(h[r][0], h[r][1], h[r][2]))
+    };
+  }
+  function viewKey(kind, v) { return kind === "top" ? v.map(r => r.join("")).join("/") : v.join(""); }
+  function totalCubes(h) { return h.reduce((s, row) => s + row.reduce((a, b) => a + b, 0), 0); }
+  // Which cubes show in the drawing? The picture is cut into small triangles; each triangle shows the
+  // cube nearest the eye (largest x + y + z). A cube is visible if it shows in at least one triangle.
+  const HEX = [[0, -2], [1, -1], [1, 1], [0, 2], [-1, 1], [-1, -1]];
+  // A picture is readable when every tower top is fully in sight and (unless only tops matter)
+  // every cube shows part of its front or side face, so each tower's height can be counted.
+  function readable(h, topsOnly) {
+    const own = new Map(), tri = {};
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) for (let z = 0; z < h[r][c]; z++) {
+      const p = c - r, q = c + r - 2 * z, d = c + r + z, id = r + "," + c + "," + z; tri[id] = [];
+      for (let k = 0; k < 6; k++) {
+        const a = HEX[k], b = HEX[(k + 1) % 6], key = (3 * p + a[0] + b[0]) + "," + (3 * q + a[1] + b[1]);
+        tri[id][k] = key; const cur = own.get(key); if (!cur || cur.d < d) own.set(key, { d, id });
+      }
+    }
+    const mine = (id, k) => own.get(tri[id][k]).id === id;
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+      const H = h[r][c]; if (!H) continue;
+      const top = r + "," + c + "," + (H - 1);
+      if (!(mine(top, 5) && mine(top, 0))) return false;
+      if (!topsOnly) for (let z = 0; z < H; z++) if (![1, 2, 3, 4].some(k => mine(r + "," + c + "," + z, k))) return false;
+    }
+    return true;
+  }
+  function visibleInfo(h) {
+    const own = new Map(); let ties = 0;
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) for (let z = 0; z < h[r][c]; z++) {
+      const x = c, y = r, p = x - y, q = x + y - 2 * z, d = x + y + z, id = r + "," + c + "," + z;
+      for (let k = 0; k < 6; k++) {
+        const a = HEX[k], b = HEX[(k + 1) % 6], key = (3 * p + a[0] + b[0]) + "," + (3 * q + a[1] + b[1]);
+        const cur = own.get(key);
+        if (cur && cur.d === d && cur.id !== id) ties++;
+        if (!cur || cur.d < d) own.set(key, { d, id });
+      }
+    }
+    const vis = new Set(); own.forEach(o => vis.add(o.id));
+    return { visible: vis.size, hidden: totalCubes(h) - vis.size, ties };
+  }
+  function viewOptions(h, kind, rnd) {
+    rnd = rnd || Math.random;
+    const v = views(h), right = v[kind], cands = [];
+    if (kind === "top") {
+      cands.push(right.map(r => r.slice().reverse()));                     // left-right swapped
+      cands.push(right.map(r => r.slice()).reverse());                     // front-back swapped
+      cands.push(right.map(r => r.slice().reverse()).reverse());           // turned round
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+        const t = right.map(x => x.slice()); t[r][c] = 1 - t[r][c];
+        if (t.some(x => x.some(Boolean))) cands.push(t);
+      }
+    } else {
+      const other = kind === "front" ? v.side : v.front;
+      cands.push(other.slice(), right.slice().reverse(), other.slice().reverse());
+      for (let c = 0; c < 3; c++) for (const d of [1, -1]) {
+        const t = right.slice(); t[c] += d;
+        if (t[c] >= 0 && t[c] <= 3 && t.some(Boolean)) cands.push(t);
+      }
+    }
+    const seen = new Set([viewKey(kind, right)]), wrong = [];
+    for (const c of cands) { const k = viewKey(kind, c); if (seen.has(k)) continue; seen.add(k); wrong.push(c); if (wrong.length === 3) break; }
+    const options = shuffle([right].concat(wrong), rnd);
+    return { options, answer: options.indexOf(right) };
+  }
+  function numberOptions(right, extras, rnd) {
+    rnd = rnd || Math.random;
+    const list = [];
+    [right].concat(extras, [right + 1, right - 1, right + 2, right - 2, right + 3]).forEach(n => { if (n >= 0 && list.indexOf(n) < 0 && list.length < 4) list.push(n); });
+    const options = shuffle(list, rnd);
+    return { options, answer: options.indexOf(right) };
+  }
+  // Fewest cubes whose front and side views match (tries every build: 4^9).
+  function minCubes(front, side) {
+    let best = Infinity; const h = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], f = front.join(), s = side.join();
+    for (let n = 0; n < 262144; n++) {
+      let m = n, t = 0;
+      for (let i = 0; i < 9; i++) { h[(i / 3) | 0][i % 3] = m & 3; t += m & 3; m >>= 2; }
+      if (t >= best) continue;
+      const v = views(h);
+      if (v.front.join() === f && v.side.join() === s) best = t;
+    }
+    return best;
+  }
+  /* CORE END */
+
+  // ================= Level data =================
+  // Mirror pictures, sheets and block towers are Srasta's own. The level ideas follow the CBSE Grade 3 CT handbook (see lesson plan).
+  const MIR = [
+    { name: "Half a heart", axis: "v", colours: "b", src: "Idea: Ch 14 mirror images",
+      pattern: ["......", "bb....", "bbb...", ".bb...", "..b...", "......"],
+      tip: "The gold line is a <b>mirror</b>. Colour the right side so it looks like the left side in the mirror." },
+    { name: "Butterfly", axis: "v", colours: "bgk", src: "Idea: Ch 14 mirror images",
+      pattern: ["b.....", "bg....", "bbk...", ".bk...", "bgk...", "b....."],
+      tip: "Three colours now. Pick a colour, then tap. Match every cell. Cells next to the line stay next to the line!" },
+    { name: "Kite in the lake", axis: "h", colours: "kg", src: "Idea: Ch 14 mirror images",
+      pattern: ["..k...", ".kgk..", "kgggk.", "......", "......", "......"],
+      tip: "Now the mirror lies flat, like the edge of a lake. Colour the <b>bottom</b> half. Top becomes bottom." },
+    { name: "Bridge on the river", axis: "h", colours: "kbg", src: "Idea: Ch 14 mirror images",
+      pattern: ["g....g", ".k..k.", "kbbbbk", "......", "......", "......"],
+      tip: "Flat mirror again. The row next to the line is copied first. The top row goes to the very bottom." },
+    { name: "Rangoli", axis: "vh", colours: "bgk", src: "Srasta's own",
+      pattern: ["g.b...", ".kb...", "bbg...", "......", "......", "......"],
+      tip: "<b>Two</b> mirror lines! Fill the other three corners. Each corner is a mirror of the one next to it." },
+    { name: "Live mirror", live: true, src: "Free play",
+      tip: "Free play. Colour anywhere. The mirror copies you at once. Try one line, then both lines!" },
+    { name: "Mirror letters", letters: true, src: "Handbook Ch 14, Q4",
+      tip: "The mirror stands up next to each letter. Does the letter look the <b>same</b> in the mirror?" }
+  ];
+  // Simple stroke letters on a 10 x 14 box, so the mirror picture is exact.
+  const LETTERS = [
+    { ch: "A", same: true, d: "M1 14 L5 0 L9 14 M2.6 9 H7.4" },
+    { ch: "N", same: false, d: "M1 14 V0 L9 14 V0" },
+    { ch: "H", same: true, d: "M1 0 V14 M9 0 V14 M1 7 H9" },
+    { ch: "B", same: false, d: "M2 0 V14 M2 0 H6 Q9 0 9 3.5 Q9 7 6 7 H2 M6 7 Q9.5 7 9.5 10.5 Q9.5 14 6 14 H2" },
+    { ch: "O", same: true, d: "M5 0 C10.5 0 10.5 14 5 14 C-0.5 14 -0.5 0 5 0 Z" },
+    { ch: "T", same: true, d: "M0 0 H10 M5 0 V14" },
+    { ch: "S", same: false, d: "M9 2 Q7.5 0 5 0 Q1 0 1 3.5 Q1 6.5 5 7 Q9 7.5 9 10.5 Q9 14 5 14 Q2.5 14 1 12" },
+    { ch: "U", same: true, d: "M1 0 V9 Q1 14 5 14 Q9 14 9 9 V0" },
+    { ch: "M", same: true, d: "M1 14 V0 L5 8 L9 0 V14" },
+    { ch: "Y", same: true, d: "M0 0 L5 7 L10 0 M5 7 V14" }
+  ];
+
+  const SH = {
+    semi: '<path d="M100 30 A70 70 0 0 1 100 170 Z"/>',
+    circle: '<circle cx="100" cy="100" r="70"/>',
+    quarter: '<path d="M100 100 V30 A70 70 0 0 1 170 100 Z"/>',
+    oval: '<ellipse cx="100" cy="100" rx="78" ry="40"/>',
+    halfHouse: '<path d="M100 30 L170 90 V170 H100 Z"/>',
+    house: '<path d="M100 30 L170 90 V170 H30 V90 Z"/>',
+    twoHalves: '<path d="M30 30 L100 90 V170 H30 Z M100 30 L170 90 V170 H100 Z"/>',
+    square: '<path d="M35 55 H165 V170 H35 Z"/>'
+  };
+  const ICON = {
+    triangle: '<path d="M50 12 L90 84 H10 Z"/>',
+    square: '<rect x="16" y="16" width="68" height="68"/>',
+    circle: '<circle cx="50" cy="50" r="36"/>',
+    diamond: '<path d="M50 8 L90 50 L50 92 L10 50 Z"/>'
+  };
+  const FOLD = [
+    { name: "Open it up", type: "shape", half: "semi", opts: ["semi", "circle", "quarter", "oval"], answer: 1, src: "Handbook Ch 8, Q1",
+      ask: "This paper was folded in half along the blue line. What shape was it before the fold?",
+      tip: "The blue dashed line is the <b>fold</b>. The other half is hiding behind. Pick the shape you get when you open it." },
+    { name: "Open the house", type: "shape", half: "halfHouse", opts: ["twoHalves", "halfHouse", "house", "square"], answer: 2, src: "Srasta's own",
+      ask: "Half a house, folded on the blue line. What do you see when you open it?",
+      tip: "When paper opens, the hidden half is a <b>mirror</b> of the half you see." },
+    { name: "Colour grid fold", type: "pairs", src: "Like Handbook Ch 14, Q6 (redrawn by Srasta)",
+      rows: ["YBKG", "BGYK", "GBKY", "YKBG"],
+      ask: "Fold the bottom half up along the red line A–B. How many pairs of SAME-colour squares land on each other?",
+      tip: "Row 1 lands on row 4. Row 2 lands on row 3. Check each pair." },
+    { name: "Shapes that meet", type: "meet", src: "Like Handbook Ch 5, Q3 (redrawn by Srasta)", cols: 4, rowsN: 3,
+      items: [{ x: 0, y: 0, shape: "triangle" }, { x: 1, y: 0, shape: "diamond" }, { x: 1, y: 1, shape: "square" }, { x: 0, y: 2, shape: "circle" },
+              { x: 3, y: 0, shape: "triangle" }, { x: 3, y: 1, shape: "square" }, { x: 2, y: 2, shape: "circle" }, { x: 3, y: 2, shape: "diamond" }],
+      ask: "Fold the right half over the left along the red line. Which shape lands on a shape just like it?",
+      tip: "The column next to the line meets the column next to the line. The edge column meets the edge column." },
+    { name: "One fold, one hole", type: "punch", fold: "V", max: 1, tri: false, src: "Srasta's own",
+      tip: "The paper is folded in half (2 layers). Tap ONE place to punch a hole. Then guess what the open paper looks like." },
+    { name: "Fold up", type: "punch", fold: "H", max: 2, tri: true, src: "Srasta's own",
+      tip: "Folded the other way: bottom half up. Punch up to 2 holes. Try a <b>triangle cut</b>: which way will it point?" },
+    { name: "Two folds", type: "punch", fold: "VH", max: 1, tri: false, src: "Srasta's own",
+      tip: "Folded <b>twice</b>: now there are 4 layers. Punch ONE hole. How many holes when you open it?" },
+    { name: "Two folds, many cuts", type: "punch", fold: "VH", max: 3, tri: true, src: "Srasta's own",
+      tip: "Challenge! Up to 3 holes or triangle cuts on 4 layers. Think: which way does each triangle flip?" }
+  ];
+
+  const BLK = [
+    { name: "Top view", type: "view", kind: "top", src: "Like Handbook Ch 2, Q1 and Q7",
+      rounds: [[[2, 1, 0], [0, 1, 0], [0, 1, 1]], [[2, 1, 1], [0, 0, 1], [0, 0, 1]], [[0, 3, 0], [2, 1, 0], [1, 0, 0]]],
+      tip: "Look down from the sky. You see only the tops (gold). Which picture shows them? The blue bar is the front." },
+    { name: "Front view", type: "view", kind: "front", src: "Like Handbook Ch 2, Q8",
+      rounds: [[[1, 0, 2], [1, 1, 0], [0, 1, 0]], [[3, 2, 0], [0, 1, 0], [1, 0, 1]], [[0, 0, 3], [0, 2, 0], [1, 1, 1]]],
+      tip: "Stand at the blue <b>FRONT</b> label. You see the blue faces. Tall towers at the back still show above short ones." },
+    { name: "Side view", type: "view", kind: "side", src: "Like Handbook Ch 2, Q8",
+      rounds: [[[2, 0, 0], [1, 1, 0], [0, 0, 1]], [[0, 0, 1], [0, 2, 0], [3, 0, 1]], [[0, 3, 0], [2, 0, 0], [1, 1, 0]]],
+      tip: "Stand at the dark <b>SIDE</b> label. You see the dark faces. Careful: from here, the front is on your <b>left</b>." },
+    { name: "Count the cubes", type: "count", src: "Like Handbook Ch 2, Q5 (hidden parts)",
+      rounds: [{ h: [[2, 2, 0], [2, 1, 0], [0, 0, 0]], ask: "all" }, { h: [[2, 2, 0], [2, 2, 0], [0, 0, 0]], ask: "hidden" },
+               { h: [[3, 2, 1], [2, 1, 0], [1, 0, 0]], ask: "all" }, { h: [[3, 2, 1], [2, 1, 0], [1, 0, 0]], ask: "hidden" }],
+      tip: "Some cubes hide under and behind others. Towers stand on the floor: no cube floats in the air!" },
+    { name: "Build from the map", type: "build", src: "Srasta's own",
+      rounds: [[[2, 2, 0], [0, 1, 0], [0, 1, 0]], [[3, 0, 2], [2, 0, 0], [1, 1, 1]], [[0, 3, 0], [3, 3, 0], [0, 0, 1]]],
+      tip: "The map is a top view with numbers. Each number says how tall the tower is. Tap the pad to build it." },
+    { name: "Build from two views", type: "views2", src: "Srasta's own",
+      rounds: [[[0, 0, 3], [2, 0, 0], [0, 1, 0]], [[1, 2, 0], [0, 0, 1], [3, 0, 0]]],
+      tip: "You see only the FRONT and the SIDE. Build anything that looks like both. Can you use the fewest cubes?" },
+    { name: "Free build", type: "free", src: "Free play",
+      tip: "Build anything. Watch all three views change. Make a build where the front and the side look the same!" }
+  ];
+
+  const LEVELS = { mir: MIR, fold: FOLD, blk: BLK };
+  const PARTNAME = { mir: "Mirror", fold: "Fold", blk: "Blocks" };
+  const COL = { b: "var(--cobalt)", g: "var(--gold)", k: "#4A4640", Y: "var(--gold)", B: "var(--cobalt)", K: "#4A4640", G: "var(--good)" };
+  const COLNAME = { b: "blue", g: "yellow", k: "black", ".": "empty" };
+  const zero3 = () => [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+
+  const st = {
+    tab: "mir",
+    mir: { lvl: 0, grid: null, colour: "b", liveAxis: "v", solved: false, letter: 0, answers: [] },
+    fold: { lvl: 0, phase: "punch", holes: [], tool: "o", opts: null, picked: null, wrong: [], solved: false, opened: false },
+    blk: { lvl: 0, round: 0, opts: null, wrong: [], solved: false, h: zero3(), mode: "add", bad: [], min: 0 },
+    done: { mir: {}, fold: {}, blk: {} },
+    score: { mir: { right: 0, tries: 0 }, fold: { right: 0, tries: 0 }, blk: { right: 0, tries: 0 } },
+    log: [], n: 0, timers: []
+  };
+
+  // ================= Shared =================
+  function msg(html, k) { const el = $("msg"); el.innerHTML = html; el.className = "msg" + (k ? " " + k : ""); }
+  function cur() { return st[st.tab]; }
+  function lvl(tab) { tab = tab || st.tab; return LEVELS[tab][st[tab].lvl]; }
+  function tally(tab, right) { st.score[tab].tries++; if (right) st.score[tab].right++; renderScores(); }
+  function markDone(tab, star) {
+    const i = st[tab].lvl;
+    if (st.done[tab][i] !== "star") st.done[tab][i] = star ? "star" : "done";
+    renderLevels(); renderScores();
+  }
+  function addLog(tab, text, ok) {
+    st.n++;
+    st.log.unshift({ n: st.n, part: PARTNAME[tab], lvl: st[tab].lvl + 1, text, cls: ok === true ? "r-win" : ok === false ? "r-fail" : "" });
+    $("logBody").innerHTML = st.log.map(r => `<tr><td class="num">${r.n}</td><td>${r.part}</td><td class="num">${r.lvl}</td><td class="${r.cls}">${r.text}</td></tr>`).join("");
+  }
+  function renderScores() {
+    $("scores").innerHTML = ["mir", "fold", "blk"].map(t => {
+      const s = st.score[t], d = Object.keys(st.done[t]).length;
+      return `<div class="srow ${t === st.tab ? "on" : ""}"><span><b style="font-family:var(--font-display);font-size:1rem">${PARTNAME[t]}</b><br><small>levels done ${d} of ${LEVELS[t].length}</small></span><span><b>${s.right}</b> <small>right of</small> <b>${s.tries}</b> <small>tries</small></span></div>`;
+    }).join("");
+  }
+  function renderLevels() {
+    const t = st.tab;
+    $("levels").innerHTML = LEVELS[t].map((lv, i) => {
+      const d = st.done[t][i];
+      return `<button class="chip ${d ? "done" : ""}" data-l="${i}" aria-pressed="${i === st[t].lvl}">${d ? "✓ " : ""}${i + 1} · ${lv.name}${d === "star" ? ' <span class="star">★</span>' : ""}</button>`;
+    }).join("");
+  }
+  function clearTimers() { st.timers.forEach(clearTimeout); st.timers = []; }
+  function later(fn, ms) { st.timers.push(setTimeout(fn, ms)); }
+  function header() {
+    const L = lvl();
+    $("lvlTag").textContent = "Level " + (cur().lvl + 1);
+    $("lvlName").textContent = L.name;
+    $("lvlSrc").textContent = L.src || "";
+  }
+  function render() {
+    header();
+    if (st.tab === "mir") renderMir();
+    if (st.tab === "fold") renderFold();
+    if (st.tab === "blk") renderBlk();
+  }
+  function loadLevel(i) {
+    clearTimers();
+    cur().lvl = i;
+    if (st.tab === "mir") mirLoad();
+    if (st.tab === "fold") foldLoad();
+    if (st.tab === "blk") blkLoad();
+    msg(lvl().tip, "info");
+    renderLevels(); render();
+  }
+  $("levels").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) loadLevel(Number(b.dataset.l)); });
+  $("tabs").addEventListener("click", e => {
+    const t = e.target.closest(".tab"); if (!t) return;
+    clearTimers();
+    st.tab = t.dataset.tab;
+    document.querySelectorAll("#tabs .tab").forEach(x => x.setAttribute("aria-selected", String(x === t)));
+    document.querySelectorAll(".part").forEach(p => p.classList.toggle("active", p.id === "part-" + st.tab));
+    if (st.tab === "fold" && st.fold.phase === "unfold") { st.fold.phase = "guess"; st.fold.picked = null; }
+    msg(lvl().tip, "info");
+    renderLevels(); renderScores(); render();
+  });
+
+  // ================= 1 · Mirror Draw =================
+  function mirLoad() {
+    const L = lvl("mir"), m = st.mir;
+    m.grid = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => L.pattern && isGiven(x, y, L.axis) ? L.pattern[y][x] : "."));
+    m.colour = L.colours ? L.colours[0] : "b"; m.solved = false; m.letter = 0; m.answers = [];
+  }
+  function mirAxis() { const L = lvl("mir"); return L.live ? st.mir.liveAxis : L.axis; }
+  function cellHTML(x, y) {
+    const L = lvl("mir"), c = st.mir.grid[y][x], given = !L.live && isGiven(x, y, L.axis);
+    return `<button class="mcell ${given ? "given" : ""}" data-x="${x}" data-y="${y}" data-c="${c}" aria-label="Row ${y + 1}, column ${x + 1}: ${COLNAME[c]}${given ? " (picture side)" : ""}"></button>`;
+  }
+  function renderMir() {
+    const L = lvl("mir"), m = st.mir, box = $("part-mir");
+    if (L.letters) { renderLetters(); return; }
+    const colours = L.live ? "bgk" : L.colours, axis = mirAxis();
+    let html = `<div class="palette" role="group" aria-label="Colours">` +
+      colours.split("").map(c => `<button class="swatch" data-col="${c}" style="--sw:${COL[c]}" aria-pressed="${m.colour === c}" aria-label="${COLNAME[c]}"></button>`).join("") +
+      `<button class="swatch eraser" data-col="." aria-pressed="${m.colour === "."}">Eraser</button></div>`;
+    if (L.live) html += `<div class="axis-pick">Mirror line:
+        <button class="chip big" data-axis="v" aria-pressed="${axis === "v"}">| Up-down</button>
+        <button class="chip big" data-axis="h" aria-pressed="${axis === "h"}">— Flat</button>
+        <button class="chip big" data-axis="vh" aria-pressed="${axis === "vh"}">+ Both</button></div>`;
+    let cells = "";
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) cells += cellHTML(x, y);
+    if (axis.indexOf("v") >= 0) cells += `<span class="mline v"></span>`;
+    if (axis.indexOf("h") >= 0) cells += `<span class="mline h"></span>`;
+    html += `<div class="board-wrap"><div class="mgrid" id="mgrid" aria-label="Mirror grid">${cells}</div></div>`;
+    html += L.live
+      ? `<div class="row"><button class="btn lg" id="mirClear">Clear all</button></div>`
+      : `<div class="row"><button class="btn primary lg" id="mirCheck">✓ Check my mirror</button><button class="btn lg" id="mirClear">Clear my side</button></div>`;
+    box.innerHTML = html;
+  }
+  function updateCell(x, y) {
+    const el = document.querySelector(`#mgrid .mcell[data-x="${x}"][data-y="${y}"]`);
+    if (!el) return;
+    const c = st.mir.grid[y][x];
+    el.dataset.c = c; el.classList.remove("miss", "wrong");
+    el.setAttribute("aria-label", `Row ${y + 1}, column ${x + 1}: ${COLNAME[c]}`);
+  }
+  function clearMarks() { document.querySelectorAll("#mgrid .miss, #mgrid .wrong").forEach(el => el.classList.remove("miss", "wrong")); }
+  let painting = null;
+  function paintAt(x, y, first) {
+    const L = lvl("mir"), m = st.mir;
+    if (!L.live && isGiven(x, y, L.axis)) {
+      if (first) msg("This side is the picture. Colour the <b>other</b> side of the gold line.", "info");
+      return;
+    }
+    const val = painting.mode === "erase" ? "." : m.colour;
+    const targets = L.live ? mirrorTwins(x, y, mirAxis()) : [[x, y]];
+    let changed = false;
+    targets.forEach(([tx, ty]) => { if (m.grid[ty][tx] !== val) { m.grid[ty][tx] = val; updateCell(tx, ty); changed = true; } });
+    if (changed && !L.live) autoCheck();
+  }
+  function autoCheck() {
+    const L = lvl("mir"), m = st.mir;
+    if (m.solved) return;
+    if (mirrorCheck(L.pattern, m.grid, L.axis).ok) {
+      m.solved = true;
+      clearMarks();
+      msg("Perfect mirror! Every cell matches. ✓ Try the next level.", "good");
+      tally("mir", true);
+      addLog("mir", "Perfect mirror ✓", true);
+      markDone("mir", true);
+    }
+  }
+  const mirBox = $("part-mir");
+  mirBox.addEventListener("pointerdown", e => {
+    const cell = e.target.closest(".mcell"); if (!cell) return;
+    e.preventDefault();
+    const x = Number(cell.dataset.x), y = Number(cell.dataset.y), m = st.mir;
+    painting = { mode: m.colour !== "." && m.grid[y][x] === m.colour ? "erase" : "paint" };
+    if (m.colour === ".") painting.mode = "erase";
+    try { mirBox.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    paintAt(x, y, true);
+  });
+  mirBox.addEventListener("pointermove", e => {
+    if (!painting) return;
+    const el = document.elementFromPoint(e.clientX, e.clientY), cell = el && el.closest && el.closest(".mcell");
+    if (cell) paintAt(Number(cell.dataset.x), Number(cell.dataset.y), false);
+  });
+  ["pointerup", "pointercancel"].forEach(t => window.addEventListener(t, () => { painting = null; }));
+  mirBox.addEventListener("keydown", e => {
+    const cell = e.target.closest(".mcell"); if (!cell || (e.key !== "Enter" && e.key !== " ")) return;
+    e.preventDefault();
+    const x = Number(cell.dataset.x), y = Number(cell.dataset.y), m = st.mir;
+    painting = { mode: m.colour === "." || m.grid[y][x] === m.colour ? "erase" : "paint" };
+    paintAt(x, y, true); painting = null;
+  });
+  mirBox.addEventListener("click", e => {
+    const m = st.mir, L = lvl("mir");
+    const sw = e.target.closest("[data-col]");
+    if (sw) { m.colour = sw.dataset.col; mirBox.querySelectorAll("[data-col]").forEach(b => b.setAttribute("aria-pressed", String(b === sw))); return; }
+    const ax = e.target.closest("[data-axis]");
+    if (ax) { m.liveAxis = ax.dataset.axis; renderMir(); return; }
+    const id = e.target.closest("button") && e.target.closest("button").id;
+    if (id === "mirClear") {
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (L.live || !isGiven(x, y, L.axis)) m.grid[y][x] = ".";
+      m.solved = false;
+      renderMir(); msg(L.tip, "info"); return;
+    }
+    if (id === "mirCheck") {
+      const r = mirrorCheck(L.pattern, m.grid, L.axis);
+      clearMarks();
+      if (r.ok) { if (!m.solved) autoCheck(); else msg("Still perfect! ✓", "good"); return; }
+      r.missing.forEach(([x, y]) => { const el = document.querySelector(`#mgrid .mcell[data-x="${x}"][data-y="${y}"]`); if (el) el.classList.add("miss"); });
+      r.wrong.forEach(([x, y]) => { const el = document.querySelector(`#mgrid .mcell[data-x="${x}"][data-y="${y}"]`); if (el) el.classList.add("wrong"); });
+      const parts = [];
+      if (r.missing.length) parts.push(`<b>${r.missing.length}</b> cell${r.missing.length === 1 ? " needs" : "s need"} colour (marked ?)`);
+      if (r.wrong.length) parts.push(`<b>${r.wrong.length}</b> cell${r.wrong.length === 1 ? " is" : "s are"} wrong (marked ✗)`);
+      msg("Not yet. " + parts.join(" and ") + ". Find each cell's twin across the gold line.", "bad");
+      tally("mir", false);
+      addLog("mir", `Check: ${r.missing.length} missing, ${r.wrong.length} wrong`, false);
+    }
+  });
+
+  // ---- Mirror letters ----
+  function letterSVG(L, mirrored) {
+    return `<svg viewBox="-2 -2 14 18" aria-hidden="true"><path d="${L.d}" ${mirrored ? 'transform="translate(10 0) scale(-1 1)"' : ""} fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+  function renderLetters() {
+    const m = st.mir, box = $("part-mir"), i = m.letter;
+    const prog = `<div class="lprog">${LETTERS.map((L, j) => { const a = m.answers[j]; return `<span class="${a ? (a.right ? "r" : "w") : j === i ? "now" : ""}">${L.ch}</span>`; }).join("")}</div>`;
+    if (i >= LETTERS.length) {
+      const right = m.answers.filter(a => a.right).length;
+      box.innerHTML = prog + `<div class="ask">You got ${right} of ${LETTERS.length} right.</div>
+        <div class="msg">The <b>same</b> in an up-down mirror: <b>A H M O T U Y</b>. <b>Not</b> the same: <b>B N S</b>.<br>The handbook asks: which pair is NOT the same? A and H, O and T, U and Y, or <b>M and N</b>? (N flips.)</div>
+        <div class="row"><button class="btn lg" id="lAgain">Play again</button></div>`;
+      return;
+    }
+    const L = LETTERS[i], a = m.answers[i];
+    box.innerHTML = prog + `<div class="lcard"><div class="lbox">${letterSVG(L, false)}</div><div class="lmirror" aria-hidden="true"></div>
+      <div class="lbox ${a ? "mirror" : ""}" aria-label="${a ? "Mirror image of " + L.ch : "Hidden mirror image"}">${a ? letterSVG(L, true) : "?"}</div></div>
+      <div class="ask">Does <b>${L.ch}</b> look the same in the mirror?</div>
+      <div class="row">${a ? `<button class="btn primary lg" id="lNext">Next letter →</button>`
+        : `<button class="btn primary lg" data-say="same">Looks the SAME</button><button class="btn blue lg" data-say="diff">Looks DIFFERENT</button>`}</div>`;
+  }
+  mirBox.addEventListener("click", e => {
+    if (!lvl("mir").letters) return;
+    const m = st.mir, b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.say) {
+      const L = LETTERS[m.letter], saidSame = b.dataset.say === "same", right = saidSame === L.same;
+      m.answers[m.letter] = { right };
+      tally("mir", right);
+      addLog("mir", `Letter ${L.ch}: said "${saidSame ? "same" : "different"}" ${right ? "✓" : "✗"}`, right);
+      msg(right ? `Yes! ${L.ch} looks ${L.same ? "the same" : "different"} in the mirror.` : `Look at the mirror picture: ${L.ch} looks ${L.same ? "the <b>same</b>" : "<b>different</b>"}. ${L.same ? "Its left and right halves match." : "Its left and right halves do not match."}`, right ? "good" : "bad");
+      renderLetters(); return;
+    }
+    if (b.id === "lNext") {
+      m.letter++;
+      if (m.letter >= LETTERS.length) {
+        const right = m.answers.filter(a => a.right).length;
+        markDone("mir", right === LETTERS.length);
+        msg(`All ${LETTERS.length} letters done: ${right} right.`, right === LETTERS.length ? "good" : "info");
+      } else msg(lvl("mir").tip, "info");
+      renderLetters(); return;
+    }
+    if (b.id === "lAgain") { m.letter = 0; m.answers = []; msg(lvl("mir").tip, "info"); renderLetters(); }
+  });
+
+  // ================= 2 · Fold & Punch =================
+  const TRI = { bl: "1,1 1,9 9,9", br: "9,1 9,9 1,9", tl: "1,1 9,1 1,9", tr: "1,1 9,1 9,9" };
+  function holeSVG(s) { return `<svg viewBox="0 0 10 10" aria-hidden="true">${s === "o" ? '<circle cx="5" cy="5" r="3.6"/>' : `<polygon points="${TRI[s]}"/>`}</svg>`; }
+  function holeName(s) { return s === "o" ? "round hole" : "triangle cut"; }
+  function foldLoad() {
+    const f = st.fold;
+    f.phase = "punch"; f.holes = []; f.tool = "o"; f.opts = null; f.picked = null; f.wrong = []; f.solved = false; f.opened = false;
+  }
+  function optSVG(list, fold) {
+    let s = `<rect x="0" y="0" width="60" height="60" fill="#FFFEFB" stroke="#181715" stroke-width="1.5"/>`;
+    for (let i = 1; i < 6; i++) s += `<line x1="${i * 10}" y1="0" x2="${i * 10}" y2="60" stroke="rgba(20,20,19,.10)"/><line x1="0" y1="${i * 10}" x2="60" y2="${i * 10}" stroke="rgba(20,20,19,.10)"/>`;
+    if (fold.indexOf("V") >= 0) s += `<line x1="30" y1="0" x2="30" y2="60" stroke="#2563EB" stroke-width="1.2" stroke-dasharray="3 2"/>`;
+    if (fold.indexOf("H") >= 0) s += `<line x1="0" y1="30" x2="60" y2="30" stroke="#2563EB" stroke-width="1.2" stroke-dasharray="3 2"/>`;
+    list.forEach(o => {
+      const X = o.x * 10, Y = o.y * 10;
+      s += o.s === "o" ? `<circle cx="${X + 5}" cy="${Y + 5}" r="3.2" fill="#181715"/>`
+        : `<polygon points="${TRI[o.s].split(" ").map(p => { const q = p.split(","); return (X + 1 + Number(q[0]) * 0.8) + "," + (Y + 1 + Number(q[1]) * 0.8); }).join(" ")}" fill="#181715"/>`;
+    });
+    return `<svg class="hsvg" viewBox="-2 -2 64 64" role="img" aria-label="Open paper with ${list.length} holes">${s}</svg>`;
+  }
+  function pieceHTML(ax, ay, w, h, cls, all, rx, ry) {
+    const inside = all.filter(o => o.x >= ax && o.x < ax + w && o.y >= ay && o.y < ay + h);
+    return `<div class="piece ${cls}" style="left:calc(var(--pc) * ${rx});top:calc(var(--pc) * ${ry});width:calc(var(--pc) * ${w});height:calc(var(--pc) * ${h})">` +
+      inside.map(o => `<span class="hole" style="left:calc(var(--pc) * ${o.x - ax});top:calc(var(--pc) * ${o.y - ay})">${holeSVG(o.s)}</span>`).join("") + `</div>`;
+  }
+  function paperHTML(fold, holes, open) {
+    const all = unfold(holes, fold), o = open ? " open" : "";
+    if (fold === "V") return pieceHTML(0, 0, 3, 6, "", all, 0, 0) + pieceHTML(3, 0, 3, 6, "fx" + o, all, 3, 0);
+    if (fold === "H") return pieceHTML(0, 0, 6, 3, "", all, 0, 0) + pieceHTML(0, 3, 6, 3, "fy" + o, all, 0, 3);
+    return `<div class="piece-group" style="left:0;top:0;width:calc(var(--pc) * 6);height:calc(var(--pc) * 3)">${pieceHTML(0, 0, 3, 3, "", all, 0, 0)}${pieceHTML(3, 0, 3, 3, "fx" + o, all, 3, 0)}</div>` +
+      `<div class="piece-group fy${o}" style="left:0;top:calc(var(--pc) * 3);width:calc(var(--pc) * 6);height:calc(var(--pc) * 3)">${pieceHTML(0, 3, 3, 3, "", all, 0, 0)}${pieceHTML(3, 3, 3, 3, "fx" + o, all, 3, 0)}</div>`;
+  }
+  function optButtons(f, inner, extraCls) {
+    return f.opts.options.map((o, i) => {
+      let cls = "opt " + (extraCls || "");
+      if (f.wrong.indexOf(i) >= 0) cls += " wrong";
+      if ((f.solved || f.phase === "result") && i === f.opts.answer) cls += " right";
+      if (f.picked === i) cls += " picked";
+      const off = f.solved || f.phase === "result" || f.phase === "unfold" || f.wrong.indexOf(i) >= 0;
+      return `<button class="${cls}" data-opt="${i}" ${off ? "disabled" : ""}><span class="ol">${"abcd"[i]}</span>${inner(o, i)}</button>`;
+    }).join("");
+  }
+  function renderFold() {
+    const L = lvl("fold"), f = st.fold, box = $("part-fold");
+    if (L.type === "shape") {
+      f.opts = { options: L.opts, answer: L.answer };
+      box.innerHTML = `<div class="board-wrap"><svg class="shape-svg" viewBox="0 0 200 200" role="img" aria-label="Folded paper shape">
+          <g class="flap ${f.opened ? "open" : ""}" id="flap">${SH[L.half]}</g><g class="halfp">${SH[L.half]}</g>
+          <line class="foldline" x1="100" y1="6" x2="100" y2="194"/></svg></div>
+        <div class="ask">${L.ask}</div>
+        <div class="opts">${optButtons(f, o => `<svg class="shp" viewBox="0 0 200 200" aria-hidden="true">${SH[o]}</svg>`)}</div>
+        <div class="row"><button class="btn" id="fShow">${f.opened ? "Fold it again" : "Show me: open it"}</button></div>`;
+      return;
+    }
+    if (L.type === "pairs" || L.type === "meet") {
+      const isPairs = L.type === "pairs";
+      if (isPairs) f.opts = { options: [0, 1, 2, 3], answer: foldPairs(L.rows) };
+      else {
+        const names = ["triangle", "square", "circle", "diamond"];
+        f.opts = { options: names, answer: names.indexOf(meetingShapes(L.items, L.cols)[0]) };
+      }
+      box.innerHTML = `<div class="board-wrap" style="padding:30px 0">${isPairs ? pairsSheet(L, f) : meetSheet(L, f)}</div>
+        <div class="ask">${L.ask}</div>
+        <div class="opts ${isPairs ? "nums" : ""}">${isPairs
+          ? optButtons(f, o => `${o}`, "num")
+          : optButtons(f, o => `<span class="opt-shape"><svg class="shp" viewBox="0 0 100 100" aria-hidden="true">${ICON[o]}</svg></span>${o[0].toUpperCase() + o.slice(1)}`)}</div>
+        <div class="row"><button class="btn" id="fShow">${f.opened ? "Open it again" : "Show me: fold it"}</button></div>`;
+      return;
+    }
+    // punch
+    const fs = foldSize(L.fold), layers = L.fold === "VH" ? 4 : 2;
+    let paper;
+    if (f.phase === "punch" || f.phase === "guess") {
+      let cells = "";
+      for (let y = 0; y < fs.h; y++) for (let x = 0; x < fs.w; x++) {
+        const o = f.holes.find(q => q.x === x && q.y === y);
+        cells += `<button class="fcell" data-x="${x}" data-y="${y}" ${f.phase !== "punch" ? "disabled" : ""} aria-label="Row ${y + 1}, column ${x + 1}${o ? ": " + holeName(o.s) : ""}">${o ? holeSVG(o.s) : ""}</button>`;
+      }
+      paper = `<div><div class="fpaper fold-${L.fold}" style="grid-template-columns:repeat(${fs.w}, var(--pc))" aria-label="Folded paper">${cells}</div>
+        <p class="layers">Folded paper: <b>${layers} layers</b>. Blue dashes = the fold.</p></div>`;
+    } else {
+      paper = `<div class="paper" id="paper">${paperHTML(L.fold, f.holes, f.phase === "result")}</div>`;
+    }
+    let html = `<div class="paper-area">${paper}</div>`;
+    if (f.phase === "punch") {
+      html += `<div class="row">
+          <button class="chip big" data-tool="o" aria-pressed="${f.tool === "o"}">● Round hole</button>
+          ${L.tri ? `<button class="chip big" data-tool="bl" aria-pressed="${f.tool === "bl"}">◣ Triangle cut</button>` : ""}
+          <span class="num">Holes: ${f.holes.length} of ${L.max}</span></div>
+        <div class="row"><button class="btn primary lg" id="fDone" ${f.holes.length ? "" : "disabled"}>I'm done → Guess</button><button class="btn lg" id="fClear">Clear</button></div>`;
+    } else {
+      html += `<div class="ask">${f.phase === "guess" ? "What will the paper look like when you open it?" : "Your guess"}</div>
+        <div class="opts">${optButtons(f, o => optSVG(o, L.fold))}</div>`;
+      if (f.phase === "result") html += `<div class="row"><button class="btn primary lg" id="fAgain">Punch a new one</button></div>`;
+    }
+    box.innerHTML = html;
+  }
+  function pairsSheet(L, f) {
+    const rows = L.rows, n = rows.length, half = n / 2;
+    const cell = ch => `<div class="scell" style="background:${COL[ch]};color:${ch === "Y" ? "#181715" : "#fff"}">${ch}</div>`;
+    let top = "", bot = "", marks = "";
+    for (let r = 0; r < half; r++) for (let x = 0; x < 4; x++) top += cell(rows[r][x]);
+    for (let r = half; r < n; r++) for (let x = 0; x < 4; x++) bot += cell(rows[r][x]);
+    if (f.opened) for (let r = 0; r < half; r++) for (let x = 0; x < 4; x++) if (rows[r][x] === rows[n - 1 - r][x])
+      marks += `<span class="smark" style="left:calc(var(--cs) * ${x});top:calc(var(--cs) * ${r})"><b>✓</b></span>`;
+    return `<div class="sheet" style="width:calc(var(--cs) * 4);height:calc(var(--cs) * ${n})" role="img" aria-label="Colour grid: ${rows.join(", ")}">
+      <div class="shalf" style="left:0;top:0;grid-template-columns:repeat(4, var(--cs))">${top}</div>
+      <div class="shalf bot ${f.opened ? "folded" : ""}" id="sheetFlap" style="left:0;top:calc(var(--cs) * ${half});grid-template-columns:repeat(4, var(--cs))">${bot}</div>
+      <div class="sline h" style="top:calc(var(--cs) * ${half} - 2px)"><span style="left:-4px;top:-26px">A</span><span style="right:-4px;top:-26px">B</span></div>${marks}</div>`;
+  }
+  function meetSheet(L, f) {
+    const cols = L.cols, rowsN = L.rowsN, half = cols / 2;
+    const cell = (x, y) => { const it = L.items.find(i => i.x === x && i.y === y); return `<div class="scell">${it ? `<svg viewBox="0 0 100 100" aria-hidden="true">${ICON[it.shape]}</svg>` : ""}</div>`; };
+    let left = "", right = "", marks = "";
+    for (let y = 0; y < rowsN; y++) { for (let x = 0; x < half; x++) left += cell(x, y); for (let x = half; x < cols; x++) right += cell(x, y); }
+    if (f.opened) meetingShapes(L.items, cols).forEach(s => { const it = L.items.find(i => i.shape === s && i.x < half); marks += `<span class="smark" style="left:calc(var(--cs) * ${it.x});top:calc(var(--cs) * ${it.y})"><b>✓</b></span>`; });
+    return `<div class="sheet" style="width:calc(var(--cs) * ${cols});height:calc(var(--cs) * ${rowsN})" role="img" aria-label="Sheet with shapes">
+      <div class="shalf" style="left:0;top:0;grid-template-columns:repeat(${half}, var(--cs))">${left}</div>
+      <div class="shalf rgt ${f.opened ? "folded" : ""}" id="sheetFlap" style="left:calc(var(--cs) * ${half});top:0;grid-template-columns:repeat(${half}, var(--cs))">${right}</div>
+      <div class="sline v" style="left:calc(var(--cs) * ${half} - 2px)"><span style="top:-30px;left:-6px">A</span><span style="bottom:-30px;left:-6px">B</span></div>${marks}</div>`;
+  }
+  function playFoldAnim() {
+    // Re-render closed, then add the class on the next frame so the fold animates.
+    const f = st.fold; f.opened = false; renderFold();
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const L = lvl("fold");
+      if (L.type === "shape") { const g = $("flap"); if (g) g.classList.add("open"); }
+      else { const g = $("sheetFlap"); if (g) g.classList.add("folded"); }
+      later(() => { f.opened = true; renderFold(); }, 1050);
+    }));
+  }
+  const foldBox = $("part-fold");
+  foldBox.addEventListener("click", e => {
+    const L = lvl("fold"), f = st.fold, b = e.target.closest("button"); if (!b) return;
+    if (b.id === "fShow") { if (f.opened) { f.opened = false; renderFold(); } else playFoldAnim(); return; }
+    if (L.type !== "punch" && b.dataset.opt !== undefined) {
+      const i = Number(b.dataset.opt); if (f.solved) return;
+      const right = i === f.opts.answer, label = L.type === "pairs" ? `${f.opts.options[i]} pairs` : L.type === "meet" ? f.opts.options[i] : "option " + "abcd"[i];
+      tally("fold", right);
+      addLog("fold", `Picked ${label} ${right ? "✓" : "✗"}`, right);
+      if (right) {
+        f.solved = true; f.picked = i;
+        msg(L.type === "shape" ? "Yes! Watch it open: the hidden half is a mirror of the half you saw." : L.type === "pairs" ? `Yes! <b>${f.opts.answer}</b> pairs. Watch the fold.` : "Yes! Watch the fold: the triangle lands on the triangle.", "good");
+        markDone("fold", f.wrong.length === 0);
+        playFoldAnim();
+      } else {
+        f.wrong.push(i);
+        msg(L.type === "shape" ? "Not this one. The open paper must have the half you see <b>and</b> its mirror." : L.type === "pairs" ? "Not quite. Check each row with its partner row, one square at a time." : "Not that one. Find the twin cell across the line: same row, same distance from the line.", "bad");
+        renderFold();
+      }
+      return;
+    }
+    if (L.type !== "punch") return;
+    if (b.dataset.tool) { f.tool = b.dataset.tool; renderFold(); return; }
+    if (b.classList.contains("fcell")) {
+      const x = Number(b.dataset.x), y = Number(b.dataset.y), at = f.holes.findIndex(q => q.x === x && q.y === y);
+      if (at >= 0) f.holes.splice(at, 1);
+      else if (f.holes.length >= L.max) { msg(`Only ${L.max} hole${L.max === 1 ? "" : "s"} on this level. Tap a hole to remove it.`, "bad"); return; }
+      else f.holes.push({ x, y, s: f.tool });
+      renderFold();
+      const again = foldBox.querySelector(`.fcell[data-x="${x}"][data-y="${y}"]`); if (again) again.focus();
+      return;
+    }
+    if (b.id === "fClear") { f.holes = []; renderFold(); return; }
+    if (b.id === "fDone") {
+      f.phase = "guess"; f.opts = punchOptions(f.holes, L.fold); f.picked = null; f.wrong = [];
+      msg("Think first: each layer gets the same hole. Now pick a, b, c or d.", "info");
+      renderFold(); return;
+    }
+    if (b.dataset.opt !== undefined && f.phase === "guess") {
+      f.picked = Number(b.dataset.opt); f.phase = "unfold";
+      msg("Opening the paper…", "info");
+      renderFold();
+      const steps = L.fold === "VH" ? [".piece-group.fy", ".piece.fx"] : [L.fold === "V" ? ".fx" : ".fy"];
+      steps.forEach((sel, k) => later(() => document.querySelectorAll("#paper " + sel).forEach(el => el.classList.add("open")), 350 + k * 1100));
+      later(() => {
+        f.phase = "result";
+        const right = f.picked === f.opts.answer, n = unfold(f.holes, L.fold).length;
+        tally("fold", right);
+        addLog("fold", `${f.holes.length} punched → ${n} holes · guess ${right ? "✓" : "✗"}`, right);
+        msg(right ? `You saw it before you opened it! ${f.holes.length} punch${f.holes.length === 1 ? "" : "es"} on ${L.fold === "VH" ? 4 : 2} layers = <b>${n}</b> holes.`
+          : `Not this time: the right answer is <b>${"abcd"[f.opts.answer]}</b>. Each layer got a hole, and each copy is a <b>mirror</b> across a fold.`, right ? "good" : "bad");
+        if (right) markDone("fold", false);
+        renderFold();
+      }, 350 + steps.length * 1100);
+      return;
+    }
+    if (b.id === "fAgain") { foldLoad(); msg(L.tip, "info"); renderFold(); }
+  });
+
+  // ================= 3 · Block Views =================
+  function blkLoad() { const b = st.blk; b.round = 0; b.h = zero3(); b.mode = "add"; prepRound(); }
+  function prepRound() {
+    const L = lvl("blk"), b = st.blk;
+    b.wrong = []; b.solved = false; b.bad = []; b.opts = null;
+    if (L.type === "view") {
+      b.opts = viewOptions(L.rounds[b.round], L.kind);
+      // every cube must show in the 3D picture, or the question cannot be answered from it
+      if (!readable(L.rounds[b.round], L.kind === "top")) console.warn("Block Views: hard to read in", L.name, "puzzle", b.round + 1);
+    }
+    if (L.type === "count") {
+      const R = L.rounds[b.round], info = visibleInfo(R.h);
+      b.opts = R.ask === "all" ? numberOptions(totalCubes(R.h), [info.visible]) : numberOptions(info.hidden, [0]);
+    }
+    if (L.type === "build" || L.type === "views2") b.h = zero3();
+    if (L.type === "views2") { const v = views(L.rounds[b.round]); b.min = minCubes(v.front, v.side); }
+  }
+  function isoSVG(h) {
+    const S = 40, k = 0.866;
+    const P = (X, Y, Z) => ((X - Y) * k * S).toFixed(1) + "," + ((X + Y) * 0.5 * S - Z * S).toFixed(1);
+    let s = "";
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) s += `<polygon class="iso-floor" points="${P(c, r, 0)} ${P(c + 1, r, 0)} ${P(c + 1, r + 1, 0)} ${P(c, r + 1, 0)}"/>`;
+    s += `<polygon class="iso-base" points="${P(0, 0, 0)} ${P(3, 0, 0)} ${P(3, 3, 0)} ${P(0, 3, 0)}"/>`;
+    // board edge under the floor: 3 marked sections on each visible side, never hidden by cubes
+    const T = -0.34;
+    for (let i = 0; i < 3; i++) {
+      s += `<polygon class="iso-edge e${i % 2}" points="${P(i, 3, 0)} ${P(i + 1, 3, 0)} ${P(i + 1, 3, T)} ${P(i, 3, T)}"/>`;
+      s += `<polygon class="iso-edge e${(i + 1) % 2}" points="${P(3, i, 0)} ${P(3, i + 1, 0)} ${P(3, i + 1, T)} ${P(3, i, T)}"/>`;
+    }
+    const cubes = [];
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) for (let z = 0; z < h[r][c]; z++) cubes.push([c, r, z]);
+    cubes.sort((a, b) => (a[0] + a[1] + a[2]) - (b[0] + b[1] + b[2]));
+    cubes.forEach(([x, y, z]) => {
+      s += `<polygon class="iso-top" points="${P(x, y, z + 1)} ${P(x + 1, y, z + 1)} ${P(x + 1, y + 1, z + 1)} ${P(x, y + 1, z + 1)}"/>`;
+      s += `<polygon class="iso-front" points="${P(x, y + 1, z)} ${P(x + 1, y + 1, z)} ${P(x + 1, y + 1, z + 1)} ${P(x, y + 1, z + 1)}"/>`;
+      s += `<polygon class="iso-side" points="${P(x + 1, y, z)} ${P(x + 1, y + 1, z)} ${P(x + 1, y + 1, z + 1)} ${P(x + 1, y, z + 1)}"/>`;
+    });
+    const eye = (X, Y, label, fill, arrow) => {
+      const p = P(X, Y, 0).split(",").map(Number);
+      return `<g class="eye"><rect x="${p[0] - 40}" y="${p[1] - 12}" width="80" height="24" fill="${fill}"/><text x="${p[0]}" y="${p[1] + 5}" text-anchor="middle">${label} ${arrow}</text></g>`;
+    };
+    s += eye(1.5, 4.3, "FRONT", "#2563EB", "↗") + eye(4.3, 1.5, "SIDE", "#4A4640", "↖");
+    const n = totalCubes(h);
+    return `<svg viewBox="-165 -135 330 285" role="img" aria-label="Block towers: ${n} cube${n === 1 ? "" : "s"}">${s}</svg>`;
+  }
+  function viewSVG(kind, v) {
+    const c = 20; let s = "";
+    if (kind === "top") {
+      for (let r = 0; r < 3; r++) for (let x = 0; x < 3; x++) s += `<rect x="${x * c + 1}" y="${r * c + 1}" width="${c - 2}" height="${c - 2}" rx="2" class="${v[r][x] ? "vt-on" : "v-off"}"/>`;
+      s += `<rect x="1" y="63" width="58" height="5" rx="2.5" class="v-frontbar"/><text x="30" y="77" class="v-lab">front</text>`;
+      return `<svg class="vsvg" viewBox="0 0 60 80" role="img" aria-label="Top view">${s}</svg>`;
+    }
+    const on = kind === "front" ? "vf-on" : "vs-on";
+    for (let x = 0; x < 3; x++) for (let z = 0; z < 3; z++) s += `<rect x="${x * c + 1}" y="${(2 - z) * c + 1}" width="${c - 2}" height="${c - 2}" rx="2" class="${z < v[x] ? on : "v-off"}"/>`;
+    s += `<line x1="0" y1="61" x2="60" y2="61" class="v-base"/>`;
+    s += kind === "front" ? `<text x="10" y="74" class="v-lab">left</text><text x="50" y="74" class="v-lab">right</text>`
+      : `<text x="10" y="74" class="v-lab">front</text><text x="50" y="74" class="v-lab">back</text>`;
+    return `<svg class="vsvg" viewBox="0 0 60 80" role="img" aria-label="${kind === "front" ? "Front" : "Side"} view: heights ${v.join(", ")}">${s}</svg>`;
+  }
+  function mapSVG(h) {
+    const c = 20; let s = "";
+    for (let r = 0; r < 3; r++) for (let x = 0; x < 3; x++) {
+      s += `<rect x="${x * c + 1}" y="${r * c + 1}" width="${c - 2}" height="${c - 2}" rx="2" class="${h[r][x] ? "vt-on" : "v-off"}"/>`;
+      if (h[r][x]) s += `<text x="${x * c + 10}" y="${r * c + 10.5}" class="v-num">${h[r][x]}</text>`;
+    }
+    s += `<rect x="1" y="63" width="58" height="5" rx="2.5" class="v-frontbar"/><text x="30" y="77" class="v-lab">front</text>`;
+    return `<svg class="vsvg" viewBox="0 0 60 80" role="img" aria-label="Map with tower heights">${s}</svg>`;
+  }
+  const ROWN = ["back", "middle", "front"], COLN = ["left", "middle", "right"];
+  function padHTML() {
+    const b = st.blk;
+    let cells = "";
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+      const v = b.h[r][c], bad = b.bad.some(q => q[0] === r && q[1] === c);
+      cells += `<button class="pcell ${bad ? "bad" : ""}" data-r="${r}" data-c="${c}" data-h="${v}" aria-label="${ROWN[r]} row, ${COLN[c]}: ${v} cube${v === 1 ? "" : "s"}">${v || ""}</button>`;
+    }
+    return `<div class="pad-wrap"><div class="pad" role="group" aria-label="Build pad. Back row at the top, front row at the bottom.">${cells}</div><div class="pad-front">FRONT</div></div>
+      <div class="row"><button class="chip big" data-mode="add" aria-pressed="${b.mode === "add"}">+ Add a cube</button><button class="chip big" data-mode="take" aria-pressed="${b.mode === "take"}">− Take one away</button></div>`;
+  }
+  function renderBlk() {
+    const L = lvl("blk"), b = st.blk, box = $("part-blk");
+    const shown = L.type === "view" ? L.rounds[b.round] : L.type === "count" ? L.rounds[b.round].h : b.h;
+    const roundLine = L.rounds ? `<p class="layers">Puzzle <b>${b.round + 1}</b> of ${L.rounds.length}</p>` : "";
+    let side = "";
+    if (L.type === "view" || L.type === "count") {
+      const ask = L.type === "view"
+        ? { top: "Which picture is the <b>TOP</b> view?", front: "Which picture is the <b>FRONT</b> view?", side: "Which picture is the <b>SIDE</b> view?" }[L.kind]
+        : L.rounds[b.round].ask === "all" ? "How many cubes are there <b>in all</b>?" : "How many cubes can you <b>NOT</b> see?";
+      const f = { opts: b.opts, wrong: b.wrong, solved: b.solved, picked: null, phase: "" };
+      side = `${roundLine}<div class="ask">${ask}</div>
+        <div class="opts" style="grid-template-columns:repeat(2, minmax(0, 1fr))">${L.type === "view" ? optButtons(f, o => viewSVG(L.kind, o)) : optButtons(f, o => `${o}`, "num")}</div>
+        ${b.solved ? `<div class="row"><button class="btn primary lg" id="bNext">${b.round + 1 < L.rounds.length ? "Next puzzle →" : "Play again"}</button></div>` : ""}`;
+    } else if (L.type === "build") {
+      side = `${roundLine}<div class="target-title">Build this map</div><div style="max-width:150px;margin:0 auto">${mapSVG(L.rounds[b.round])}</div>${padHTML()}
+        <div class="row">${b.solved ? `<button class="btn primary lg" id="bNext">${b.round + 1 < L.rounds.length ? "Next map →" : "Play again"}</button>` : `<button class="btn primary lg" id="bCheck">✓ Check</button>`}<button class="btn" id="bClear">Clear</button></div>`;
+    } else if (L.type === "views2") {
+      const t = views(L.rounds[b.round]), mine = views(b.h), fOk = t.front.join() === mine.front.join(), sOk = t.side.join() === mine.side.join();
+      side = `${roundLine}<div class="views-row two">
+          <div class="vcard">Must look like this<br>from the FRONT${viewSVG("front", t.front)}</div>
+          <div class="vcard">Must look like this<br>from the SIDE${viewSVG("side", t.side)}</div>
+          <div class="vcard ${fOk ? "match" : "nomatch"}">Your FRONT ${fOk ? "✓" : ""}${viewSVG("front", mine.front)}</div>
+          <div class="vcard ${sOk ? "match" : "nomatch"}">Your SIDE ${sOk ? "✓" : ""}${viewSVG("side", mine.side)}</div></div>
+        ${padHTML()}
+        <div class="counts"><div><span class="big num">${totalCubes(b.h)}</span><span>cubes used</span></div></div>
+        <div class="row">${b.solved ? `<button class="btn primary lg" id="bNext">${b.round + 1 < L.rounds.length ? "Next puzzle →" : "Play again"}</button>` : `<button class="btn primary lg" id="bCheck">✓ Check</button>`}<button class="btn" id="bClear">Clear</button></div>`;
+    } else {
+      const v = views(b.h), info = visibleInfo(b.h);
+      side = `<div class="views-row">
+          <div class="vcard">TOP${viewSVG("top", v.top)}</div><div class="vcard">FRONT${viewSVG("front", v.front)}</div><div class="vcard">SIDE${viewSVG("side", v.side)}</div></div>
+        ${padHTML()}
+        <div class="counts"><div><span class="big num">${totalCubes(b.h)}</span><span>cubes</span></div><div><span class="big num">${info.visible}</span><span>you can see</span></div><div><span class="big num">${info.hidden}</span><span>hidden</span></div></div>
+        <div class="row"><button class="btn" id="bClear">Clear</button></div>`;
+    }
+    box.innerHTML = `<div class="blk-layout"><div class="iso-card">${isoSVG(shown)}</div><div class="blk-side">${side}</div></div>`;
+  }
+  const blkBox = $("part-blk");
+  blkBox.addEventListener("click", e => {
+    const L = lvl("blk"), b = st.blk, btn = e.target.closest("button"); if (!btn) return;
+    if (btn.dataset.mode) { b.mode = btn.dataset.mode; renderBlk(); return; }
+    if (btn.classList.contains("pcell")) {
+      const r = Number(btn.dataset.r), c = Number(btn.dataset.c);
+      if (b.solved && L.type !== "free") return;
+      if (b.mode === "add") { if (b.h[r][c] >= 3) { msg("3 cubes is the tallest tower here. Switch to <b>− Take one away</b> to make it smaller.", "info"); return; } b.h[r][c]++; }
+      else { if (b.h[r][c] === 0) { msg("No cubes there to take away.", "info"); return; } b.h[r][c]--; }
+      b.bad = b.bad.filter(q => !(q[0] === r && q[1] === c));
+      renderBlk();
+      const again = blkBox.querySelector(`.pcell[data-r="${r}"][data-c="${c}"]`); if (again) again.focus();
+      return;
+    }
+    if (btn.id === "bClear") { b.h = zero3(); b.bad = []; renderBlk(); return; }
+    if (btn.id === "bNext") {
+      b.round = b.round + 1 < L.rounds.length ? b.round + 1 : 0;
+      prepRound(); msg(L.tip, "info"); renderBlk(); return;
+    }
+    if (btn.dataset.opt !== undefined) {
+      if (b.solved) return;
+      const i = Number(btn.dataset.opt), right = i === b.opts.answer;
+      const what = L.type === "view" ? L.kind + " view" : (L.rounds[b.round].ask === "all" ? "cubes in all" : "hidden cubes") + ": " + b.opts.options[i];
+      tally("blk", right);
+      addLog("blk", `Puzzle ${b.round + 1}, ${what} ${right ? "✓" : "✗"}`, right);
+      if (right) {
+        b.solved = true;
+        let extra = "";
+        if (L.type === "count") { const R = L.rounds[b.round], info = visibleInfo(R.h); extra = ` ${totalCubes(R.h)} in all, ${info.visible} you can see, ${info.hidden} hidden.`; }
+        msg("Yes! ✓" + extra, "good");
+        if (b.round + 1 === L.rounds.length) markDone("blk", false);
+      } else {
+        b.wrong.push(i);
+        const hint = L.type === "view"
+          ? { top: "Look again. Which towers stand at the back? Which at the front? Use the blue front bar.", front: "From the front you see the tallest tower in each column: left, middle, right.", side: "Stand at the SIDE label. The front row is on your <b>left</b>, the back row on your right." }[L.kind]
+          : L.rounds[b.round].ask === "all" ? "Count tower by tower. A tower of 3 has 3 cubes, even if you see only the top one." : "Count all the cubes. Then count the ones you can see. Take away.";
+        msg("Not this one. " + hint, "bad");
+      }
+      renderBlk(); return;
+    }
+    if (btn.id === "bCheck") {
+      if (L.type === "build") {
+        const t = L.rounds[b.round]; b.bad = [];
+        for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) if (t[r][c] !== b.h[r][c]) b.bad.push([r, c]);
+        const right = !b.bad.length;
+        tally("blk", right);
+        addLog("blk", `Map ${b.round + 1}: ${right ? "built ✓" : b.bad.length + " tower(s) wrong"}`, right);
+        if (right) { b.solved = true; msg("You built it! Like a 3D printer reading a plan. ✓", "good"); if (b.round + 1 === L.rounds.length) markDone("blk", false); }
+        else msg(`<b>${b.bad.length}</b> tower${b.bad.length === 1 ? " is" : "s are"} not right (red). Check the number on the map for each.`, "bad");
+      } else {
+        const t = views(L.rounds[b.round]), mine = views(b.h);
+        const right = t.front.join() === mine.front.join() && t.side.join() === mine.side.join(), n = totalCubes(b.h);
+        tally("blk", right);
+        addLog("blk", `Two views ${b.round + 1}: ${right ? `match with ${n} cubes ✓` : "views do not match"}`, right);
+        if (right) {
+          b.solved = true;
+          msg(n === b.min ? `Both views match, with <b>${n}</b> cubes: the fewest possible! ★` : `Both views match with <b>${n}</b> cubes. ✓ The fewest possible is <b>${b.min}</b>. Clear and try again?`, "good");
+          if (b.round + 1 === L.rounds.length) markDone("blk", n === b.min);
+        } else msg("Not yet. Look at the boxes without a ✓ and change your towers.", "bad");
+      }
+      renderBlk();
+    }
+  });
+
+  // ================= Start =================
+  mirLoad(); foldLoad(); blkLoad();
+  msg(lvl().tip, "info");
+  renderLevels(); renderScores(); render();
+})();
+</script>
+</body>
+</html>

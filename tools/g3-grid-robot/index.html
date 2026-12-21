@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Robo Rabbit · Grade 3 · CTAI Lab Portal</title>
+<style id="srasta-brand">
+/* Srasta Solutions · CTAI Lab Portal · shared styles
+   Brand tokens: Video/brand/tokens.json (tech style), light cream work areas. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap");
+
+:root {
+  --canvas: #FAF9F5;
+  --surface: #FFFEFB;
+  --surface-2: #F3EFE6;
+  --surface-3: #E9E3D7;
+  --ink: #141413;
+  --ink-2: #3F3C38;
+  --muted: #6B6660;
+  --line: rgba(20, 20, 19, 0.12);
+  --line-strong: rgba(20, 20, 19, 0.22);
+  --dark: #181715;
+
+  --gold: #F5C518;
+  --gold-bright: #FACC15;
+  --gold-text: #B45309;
+  --gold-tint: rgba(245, 197, 24, 0.22);
+  --cobalt: #2563EB;
+  --cobalt-deep: #1D4ED8;
+  --cobalt-tint: rgba(37, 99, 235, 0.10);
+  --good: #15803D;
+  --good-tint: rgba(21, 128, 61, 0.12);
+  --bad: #B91C1C;
+  --bad-tint: rgba(185, 28, 28, 0.10);
+
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--font-body);
+  background: var(--canvas);
+  color: var(--ink);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1.15; margin: 0; }
+p { margin: 0; }
+button { font: inherit; }
+a { color: var(--cobalt); }
+
+/* ---------- Header bar (dark, holds the logo) ---------- */
+.topbar {
+  background: var(--dark);
+  color: #F8FAFC;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 24px;
+  min-height: 60px;
+}
+.topbar .logo { height: 40px; width: auto; display: block; }
+.topbar .divider { width: 1px; align-self: stretch; background: rgba(248, 250, 252, 0.16); margin: 6px 0; }
+.topbar .crumb { font-family: var(--font-display); font-weight: 600; font-size: 1rem; color: #F8FAFC; }
+.topbar .crumb small { display: block; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: #A1A8B8; font-weight: 500; }
+.topbar .spacer { flex: 1; }
+.topbar a.back {
+  color: #F8FAFC; text-decoration: none; font-weight: 600; font-size: 0.9rem;
+  border: 1px solid rgba(248, 250, 252, 0.22); border-radius: 999px; padding: 6px 14px;
+}
+.topbar a.back:hover { border-color: var(--gold); color: var(--gold); }
+body.embed .topbar { display: none; }
+
+/* ---------- Layout ---------- */
+.wrap { max-width: 1240px; margin: 0 auto; padding: 24px; }
+.eyebrow {
+  font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--gold-text); font-weight: 700;
+}
+.lede { color: var(--ink-2); font-size: 1.02rem; max-width: 70ch; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 18px; }
+.panel h3 { font-size: 1.05rem; margin-bottom: 10px; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+  font-weight: 600; font-size: 0.95rem; padding: 10px 18px; border-radius: 999px; cursor: pointer;
+  transition: transform 0.16s var(--ease), background 0.16s, border-color 0.16s;
+}
+.btn:hover { border-color: var(--ink); }
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.btn.primary { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+.btn.primary:hover { background: var(--gold-bright); }
+.btn.blue { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
+.btn.blue:hover { background: var(--cobalt-deep); }
+.btn.small { padding: 6px 12px; font-size: 0.85rem; }
+.btn:focus-visible, .chip:focus-visible, .tab:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+
+/* ---------- Tabs / chips ---------- */
+.tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--surface-2); border-radius: 999px; border: 1px solid var(--line); flex-wrap: wrap; }
+.tab {
+  border: 0; background: transparent; padding: 8px 16px; border-radius: 999px; font-weight: 600; color: var(--muted); cursor: pointer;
+}
+.tab[aria-selected="true"] { background: var(--ink); color: var(--canvas); }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-strong); background: var(--surface);
+  border-radius: 999px; padding: 6px 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; color: var(--ink-2);
+}
+.chip[aria-pressed="true"] { background: var(--cobalt-tint); border-color: var(--cobalt); color: var(--cobalt-deep); }
+
+.tag {
+  display: inline-block; font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 6px; font-weight: 700; background: var(--surface-2); color: var(--ink-2);
+}
+.tag.gold { background: var(--gold-tint); color: var(--gold-text); }
+.tag.blue { background: var(--cobalt-tint); color: var(--cobalt-deep); }
+.tag.good { background: var(--good-tint); color: var(--good); }
+
+.num { font-family: var(--font-mono); font-weight: 700; }
+
+/* ---------- Message strip ---------- */
+.msg {
+  border-radius: var(--r-sm); padding: 10px 14px; font-weight: 500; background: var(--surface-2); color: var(--ink-2);
+  border: 1px solid var(--line);
+}
+.msg.good { background: var(--good-tint); color: var(--good); border-color: rgba(21,128,61,.3); }
+.msg.bad { background: var(--bad-tint); color: var(--bad); border-color: rgba(185,28,28,.25); }
+.msg.info { background: var(--cobalt-tint); color: var(--cobalt-deep); border-color: rgba(37,99,235,.25); }
+
+details.learn { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+details.learn summary { cursor: pointer; padding: 14px 18px; font-weight: 700; font-family: var(--font-display); }
+details.learn > div { padding: 0 18px 18px; color: var(--ink-2); }
+details.learn ul { margin: 8px 0; padding-left: 20px; }
+
+table.log { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+table.log th, table.log td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+table.log th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+</style>
+<script id="srasta-registry">
+/* CTAI Lab Portal registry: every grade and session from SESSION_MAP.md.
+   status: "ready" = portal tool built · "external" = runs on another site (guide in the session pack)
+           "planned" = not built yet.  Add new tools here; the portal home page reads this list. */
+window.CTAI_REGISTRY = {
+  grades: [
+    { grade: 3, strand: "CTAI", sessions: [
+      { n: 1, title: "Secret Codes", blurb: "Caesar cipher wheel: encode, decode, then crack an unknown shift.", chapters: "Ch 1 What's in a Name?", tool: "Cipher Wheel", status: "ready", href: "tools/g3-cipher-wheel/index.html" },
+      { n: 2, title: "Robo Rabbit", blurb: "Plan, run and debug arrow programs on a grid.", chapters: "Ch 3, 4, 10, 14", tool: "Grid Robot", status: "ready", href: "tools/g3-grid-robot/index.html" },
+      { n: 3, title: "Mirror & Fold Lab", blurb: "Mirror pictures, fold and punch paper, and see block towers from every side.", chapters: "Ch 2, 5, 8, 14", tool: "Mirror & Fold Lab", status: "ready", href: "tools/g3-mirror-fold/index.html" }
+    ]},
+    { grade: 4, strand: "CTAI", sessions: [
+      { n: 1, title: "Parity Magic", blurb: "How computers catch errors: find the flipped coin.", chapters: "Ch 3 Patterns Around Us", tool: "Parity Grid", status: "ready", href: "tools/g4-parity-grid/index.html" },
+      { n: 2, title: "Sorting Network", blurb: "Numbers race through compare-and-swap gates.", chapters: "Ch 4 Thousands Around Us", tool: "Sorting Network", status: "ready", href: "tools/g4-sorting-network/index.html" },
+      { n: 3, title: "Button Machines", blurb: "Input → rule → output, then build one in Scratch.", chapters: "Ch 7, 9, 10", tool: "Rule Machine → Scratch", status: "ready", href: "tools/g4-rule-machine/index.html" }
+    ]},
+    { grade: 5, strand: "CTAI & ML", sessions: [
+      { n: 1, title: "Find the Fake Coin", blurb: "One by one, halving or splitting into three: how computers search.", chapters: "Ch 8 Weight and Capacity", tool: "Fake Coin Finder", status: "ready", href: "tools/g5-fake-coin/index.html" },
+      { n: 2, title: "Guess the Rule", blurb: "Learn rules from examples, then watch a computer learn yours.", chapters: "Ch 6, 7, 9", tool: "Rule Learner", status: "ready", href: "tools/g5-rule-learner/index.html" },
+      { n: 3, title: "Cat vs Dog Classifier", blurb: "Train your first AI model on photos and try to fool it.", chapters: "Ch 7, 15", tool: "Teachable Machine", status: "external", href: "https://teachablemachine.withgoogle.com/train/image" }
+    ]},
+    { grade: 6, strand: "CTAI & ML", sessions: [
+      { n: 1, title: "Star Pattern Studio", blurb: "Step around a circle of points: which steps make stars?", chapters: "CT Ch 5 Prime Time", tool: "Circle Stars → Scratch", status: "ready", href: "tools/g6-circle-stars/index.html" },
+      { n: 2, title: "AI Plant Classification", blurb: "Train a multi-class plant classifier on real data.", chapters: "AI Ch 1–2, CT Ch 4", tool: "Teachable Machine", status: "external", href: "https://teachablemachine.withgoogle.com/train/image" },
+      { n: 3, title: "Kindness Detector", blurb: "An AI that reads messages, inside a Scratch chat app.", chapters: "AI Ch 3–4", tool: "ML for Kids + Scratch", status: "external", href: "https://machinelearningforkids.co.uk" }
+    ]},
+    { grade: 7, strand: "CTAI & ML", sessions: [
+      { n: 1, title: "Binary & Pixels", blurb: "Punch cards, binary messages and pixel images.", chapters: "CT Ch 3, 6", tool: "Punch Cards + Pixel Encoder", status: "ready", href: "tools/g7-binary-pixels/index.html" },
+      { n: 2, title: "Rock Paper Scissors AI", blurb: "Live computer vision: play against your own model.", chapters: "AI Ch 1–2", tool: "Teachable Machine", status: "external", href: "https://teachablemachine.withgoogle.com/train/image" },
+      { n: 3, title: "Predict It", blurb: "A number-based model that predicts, plus charts.", chapters: "AI Ch 1, 3", tool: "ML for Kids + Scratch", status: "external", href: "https://machinelearningforkids.co.uk" }
+    ]},
+    { grade: 8, strand: "CTAI & ML", sessions: [
+      { n: 1, title: "Rules vs Data", blurb: "Clean data, write rules, measure accuracy.", chapters: "AI Ch 1, CT Ch 5", tool: "Rule Builder & Accuracy Lab", status: "ready", href: "tools/g8-rules-vs-data/index.html" },
+      { n: 2, title: "AI Project Lifecycle", blurb: "A waste-sorter from problem to reflection.", chapters: "AI Ch 1–2", tool: "Teachable Machine + Lifecycle Canvas", status: "ready", href: "tools/g8-lifecycle-canvas/index.html" },
+      { n: 3, title: "Bias Audit: Fix the Model", blurb: "Break a model with lopsided data, then fix it.", chapters: "AI Ch 3–4", tool: "Teachable Machine + Bias Results Sheet", status: "ready", href: "tools/g8-bias-results/index.html" }
+    ]}
+  ]
+};
+
+/* Shared helper: ?embed=1 hides the header bar when a tool sits inside the LMS. */
+(function () {
+  if (new URLSearchParams(location.search).get("embed") === "1") {
+    document.documentElement.classList.add("embed");
+    document.addEventListener("DOMContentLoaded", function () { document.body.classList.add("embed"); });
+  }
+})();
+
+</script>
+<style>
+  .intro { margin-bottom: 14px; }
+  .intro h1 { font-size: 2rem; margin: 4px 0 6px; }
+  .levels { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .levels .chip { font-size: .92rem; padding: 8px 13px; }
+  .chip.done { border-color: var(--good); color: var(--good); }
+  .chip .star { color: var(--gold-text); }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 18px; align-items: start; }
+
+  /* ---- Stage ---- */
+  .stage { padding: 18px; }
+  .lvl-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+  .lvl-head h2 { font-size: 1.4rem; }
+  .board-wrap { display: flex; justify-content: center; padding: 14px 0 6px; }
+  .board { position: relative; display: grid; gap: 4px; padding: 8px; background: var(--dark); border-radius: var(--r-md); }
+  .cell { width: var(--cs); height: var(--cs); background: #E7EFD9; border-radius: 8px; position: relative; display: flex; align-items: center; justify-content: center; }
+  .cell.rock { background: #D9D2C5; }
+  .cell svg { width: 78%; height: 78%; }
+  .cell .nlab { position: absolute; bottom: 2px; right: 5px; font: 700 .7rem var(--font-mono); color: var(--muted); }
+  .cell.got svg.carrot { opacity: .18; }
+  .cell .trail { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: var(--cobalt); opacity: .55; }
+  .cell.fail { box-shadow: 0 0 0 4px var(--bad) inset; background: var(--bad-tint); }
+  .cell.fail::after { content: "✗"; position: absolute; font: 700 calc(var(--cs) * .5) var(--font-display); color: var(--bad); }
+  .bunny { position: absolute; left: 0; top: 0; width: var(--cs); height: var(--cs); transition: transform .38s var(--ease); z-index: 2; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .bunny svg { width: 90%; height: 90%; }
+  .bunny.hop svg { animation: hop .38s var(--ease); }
+  @keyframes hop { 40% { transform: translateY(-18%); } }
+  .bunny.ouch svg { animation: shake .4s; }
+  @keyframes shake { 25% { transform: translateX(-8%); } 75% { transform: translateX(8%); } }
+  .stage .msg { font-size: 1.02rem; }
+  .run-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px; }
+  .btn.lg { font-size: 1.1rem; padding: 12px 24px; }
+  .score { display: flex; justify-content: center; gap: 22px; margin-top: 10px; flex-wrap: wrap; }
+  .score div { display: flex; align-items: baseline; gap: 8px; }
+  .score .big { font-family: var(--font-display); font-size: 2rem; font-weight: 700; line-height: 1; }
+  .score span { color: var(--muted); font-weight: 600; }
+
+  /* ---- Program ---- */
+  .side { display: grid; gap: 14px; }
+  .palette { display: flex; flex-wrap: wrap; gap: 8px; }
+  .arrow-btn { width: 64px; height: 64px; border-radius: 14px; font-size: 2rem; font-weight: 700; padding: 0; background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
+  .arrow-btn:hover { background: var(--cobalt-deep); }
+  .rep-btn { height: 64px; border-radius: 14px; background: var(--gold); border-color: var(--gold); font-size: 1rem; }
+  .program { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; min-height: 84px; padding: 10px; border: 2px dashed var(--line-strong); border-radius: var(--r-md); background: var(--surface-2); }
+  .program .empty { color: var(--muted); font-size: .92rem; align-self: center; }
+  .blk { width: 50px; height: 50px; border-radius: 12px; border: 2px solid var(--cobalt-deep); background: var(--cobalt); color: #fff; font-size: 1.6rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; position: relative; }
+  .blk:focus-visible, .rep-n:focus-visible, .rep:focus-visible { outline: 3px solid var(--dark); outline-offset: 2px; }
+  .blk.sel { box-shadow: 0 0 0 4px var(--gold); }
+  .blk.now { background: var(--gold); color: var(--ink); border-color: var(--gold-text); }
+  .blk.bad { background: var(--bad); border-color: var(--bad); }
+  .blk[disabled] { cursor: default; }
+  .rep { border: 3px solid var(--gold-text); background: var(--gold-tint); border-radius: 14px; padding: 6px; display: inline-flex; flex-direction: column; gap: 6px; max-width: 100%; }
+  .rep.open { box-shadow: 0 0 0 3px var(--gold); background: #FFF4C7; }
+  .rep.sel { box-shadow: 0 0 0 4px var(--cobalt); }
+  .rep-head { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: .92rem; }
+  .rep-head .grab { cursor: pointer; border: 0; background: transparent; font: inherit; padding: 2px 4px; border-radius: 6px; }
+  .rep-n { min-width: 40px; height: 34px; border-radius: 10px; border: 2px solid var(--dark); background: var(--surface); font: 700 1.1rem var(--font-mono); cursor: pointer; }
+  .rep-n:disabled { cursor: default; }
+  .rep-n-btn { width: 30px; height: 30px; border-radius: 50%; padding: 0; font-weight: 700; }
+  .rep-body { display: flex; flex-wrap: wrap; gap: 6px; min-height: 50px; min-width: 120px; padding: 4px; border-radius: 10px; background: rgba(255,255,255,.6); }
+  .rep-body .hint { color: var(--gold-text); font-size: .82rem; align-self: center; padding: 0 6px; }
+  .edit-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .edit-bar .hint { font-size: .88rem; color: var(--ink-2); flex-basis: 100%; }
+  .btn.on { background: var(--dark); color: #fff; border-color: var(--dark); }
+  .counter-line { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; font-weight: 600; color: var(--muted); }
+  .counter-line b { color: var(--ink); font-family: var(--font-mono); font-size: 1.2rem; }
+  .log-wrap { max-height: 260px; overflow: auto; }
+  .r-win { color: var(--good); font-weight: 700; }
+  .r-fail { color: var(--bad); font-weight: 700; }
+  .learn-row { margin-top: 18px; display: grid; gap: 12px; }
+
+  @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <img class="logo" src="data:image/png;base64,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" alt="Srasta Solutions" />
+  <span class="divider"></span>
+  <span class="crumb"><small>Grade 3 · Session 2</small>Robo Rabbit</span>
+  <span class="spacer"></span>
+  <a class="back" href="../../index.html?grade=3">← All activities</a>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <span class="eyebrow">Algorithms and debugging · CBSE CT Ch 3, 4, 10, 14</span>
+    <h1>Can you program Robo Rabbit to get the carrots?</h1>
+    <p class="lede">Tap arrows to build a <b>program</b>. Press <b>Run</b>. Robo Rabbit does exactly what you say, one step at a time, even when it is wrong!</p>
+  </section>
+
+  <div class="levels" id="levels" aria-label="Levels"></div>
+
+  <div class="layout">
+    <section class="card stage">
+      <div class="lvl-head"><span class="tag blue" id="lvlTag">Level 1</span><h2 id="lvlName">First hops</h2></div>
+      <div class="msg info" id="msg">…</div>
+      <div class="board-wrap"><div class="board" id="board" aria-label="Grid"></div></div>
+      <div class="run-row">
+        <button class="btn primary lg" id="runBtn">▶ Run</button>
+        <button class="btn lg" id="stepBtn">Step by step</button>
+        <button class="btn lg" id="resetBtn">↺ Rabbit back to start</button>
+      </div>
+      <div class="score">
+        <div><span class="big num" id="carrotCount">0</span><span>carrots</span></div>
+        <div><span class="big num" id="runCount">0</span><span>runs on this level</span></div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="panel">
+        <h3>Blocks</h3>
+        <div class="palette" id="palette"></div>
+      </div>
+      <div class="panel">
+        <h3>My program</h3>
+        <div class="program" id="program" aria-label="My program"></div>
+        <div class="counter-line"><span>Blocks used: <b id="blockCount">0</b></span><span id="bestLine"></span></div>
+        <div class="edit-bar" id="editBar" style="margin-top:10px"></div>
+      </div>
+      <div class="panel">
+        <h3>Our runs</h3>
+        <div class="log-wrap">
+          <table class="log">
+            <thead><tr><th>#</th><th>Level</th><th>Blocks</th><th>What happened</th></tr></thead>
+            <tbody id="logBody"><tr><td colspan="4" style="color:var(--muted)">Press Run to see it here.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="learn-row">
+    <details class="learn">
+      <summary>Big idea: programs and bugs (open in the discussion)</summary>
+      <div>
+        <p>A <b>program</b> is a list of steps in order. A computer follows it exactly. It does not guess what you meant.</p>
+        <ul>
+          <li>A mistake in a program is called a <b>bug</b>. Finding and fixing it is <b>debugging</b>. Running step by step helps you find the exact step that went wrong.</li>
+          <li>The <b>order</b> of steps matters: ↑ then → is not always the same as → then ↑ (think of the rocks).</li>
+          <li>When steps repeat, a <b>Repeat</b> block (a <b>loop</b>) makes the program shorter. A bug inside a loop happens again and again!</li>
+        </ul>
+        <p>Robots in factories, cars that park themselves and games on a phone all follow programs like yours.</p>
+      </div>
+    </details>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+
+  /* CORE START */
+  const DIRS = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] };
+  const ARROW = { U: "↑", D: "↓", L: "←", R: "→" };
+  const WORD = { U: "up", D: "down", L: "left", R: "right" };
+  // Map key: R = Robo Rabbit start, C = carrot, # = rock, H = END, . = grass.
+  // Level ideas link to the CBSE handbook (see the lesson plan); the grids themselves are Srasta's own.
+  const LEVELS = [
+    { name: "First hops", map: ["......", "R..C..", "......"], arrows: "UDLR", repeat: false, best: 3,
+      tip: "Each arrow = one hop. Get the carrot!" },
+    { name: "Turn the corner", map: ["....C", ".....", ".....", "R...."], arrows: "UDLR", repeat: false, best: 7,
+      tip: "The carrot is up AND to the right." },
+    { name: "Rocks!", map: ["......", "..#...", "R.#..C", "......"], arrows: "UDLR", repeat: false, best: 7,
+      tip: "Rabbits cannot hop onto rocks. Find a way round." },
+    { name: "Two carrots", map: ["C....", ".#.#.", "R...C"], arrows: "UDLR", repeat: false, best: 8,
+      tip: "Get BOTH carrots. Which one first?" },
+    { name: "Fix the bug 1", map: ["...C.", ".....", "R.#.."], arrows: "UDLR", repeat: false, best: 5,
+      start: [["U"], ["D"], ["R"], ["R"], ["R"]], bug: true,
+      tip: "This program has a bug. Press Run, see where it goes wrong, then change ONE arrow." },
+    { name: "Fix the bug 2", map: [".....", "..C..", ".....", "R...C"], arrows: "UDLR", repeat: false, best: 8,
+      start: [["R"], ["R"], ["U"], ["R"], ["R"], ["D"], ["D"]], bug: true,
+      tip: "One arrow is MISSING. Use Step by step to find where." },
+    { name: "Every 5th block", map: ["R....C....C"], arrows: "R", repeat: true, best: 2, numbers: true,
+      tip: "Carrots wait on block 5 and block 10. Try the Repeat block: fewer blocks!" },
+    { name: "Staircase", map: ["....C", "...C#", "..C#.", ".C#..", "R#..."], arrows: "UDLR", repeat: true, best: 3,
+      tip: "Up, right, up, right… Can one Repeat block do it?" },
+    { name: "Frog jumps", map: ["R.........C"], arrows: "", repeat: true, numbers: true, locked: true,
+      start: [{ n: 2, body: ["R", "R", "R", "R", "L", "L"] }],
+      tip: "Like Nani Maa's frog: 4 hops forward, then 2 back. Change only the number. How many times must it repeat to reach the carrot on 10?" },
+    { name: "Fair map", map: ["....H", "C...C", "...C.", "..C..", "RC.C."], arrows: "UR", repeat: false, most: 4,
+      tip: "Only → and ↑ work here, like the rabbit at the Surajkund Fair. Reach the END flag with as many carrots as you can." },
+    { name: "Fix the bug 3", map: [".C#C#C.", "R......"], arrows: "UDLR", repeat: true, best: 5,
+      start: [{ n: 3, body: ["R", "U", "R", "D"] }], bug: true,
+      tip: "The bug is INSIDE the Repeat, so it happens again and again. Fix the order." },
+    { name: "Fewest blocks", map: [".......", "......C", "....C#.", "..C#...", "R......"], arrows: "UDLR", repeat: true, best: 4,
+      tip: "Challenge: collect every carrot with the fewest blocks. Look for the pattern!" }
+  ];
+
+  function parseLevel(L) {
+    const H = L.map.length, W = L.map[0].length, carrots = [], rocks = new Set();
+    let start = null, goal = null;
+    L.map.forEach((row, y) => row.split("").forEach((ch, x) => {
+      if (ch === "R") start = [x, y];
+      if (ch === "C") carrots.push(x + "," + y);
+      if (ch === "#") rocks.add(x + "," + y);
+      if (ch === "H") goal = x + "," + y;
+    }));
+    return { W, H, start, carrots, rocks, goal };
+  }
+  // A program is a list of items: ["U"] (one arrow) or { n, body: ["R", ...] } (a Repeat block).
+  function flatten(prog) {
+    const steps = [];
+    prog.forEach((it, i) => {
+      if (Array.isArray(it)) steps.push({ d: it[0], src: [i] });
+      else for (let r = 0; r < it.n; r++) it.body.forEach((d, j) => steps.push({ d, src: [i, j], round: r + 1 }));
+    });
+    return steps;
+  }
+  function blockCount(prog) { return prog.reduce((s, it) => s + (Array.isArray(it) ? 1 : 1 + it.body.length), 0); }
+  // Runs a program. Returns every position visited and how it ended.
+  function run(L, prog) {
+    const P = parseLevel(L), steps = flatten(prog);
+    let [x, y] = P.start; const got = new Set(), trace = [];
+    let result = null, failAt = -1;
+    for (let s = 0; s < steps.length; s++) {
+      const [dx, dy] = DIRS[steps[s].d], nx = x + dx, ny = y + dy, key = nx + "," + ny;
+      if (nx < 0 || ny < 0 || nx >= P.W || ny >= P.H) { result = "wall"; failAt = s; break; }
+      if (P.rocks.has(key)) { result = "rock"; failAt = s; break; }
+      x = nx; y = ny;
+      const carrot = P.carrots.includes(key) && !got.has(key);
+      if (carrot) got.add(key);
+      trace.push({ x, y, carrot, step: s });
+    }
+    const atGoal = P.goal ? (x + "," + y) === P.goal : true;
+    if (!result) {
+      if (L.most) result = atGoal ? "end" : "nogoal";
+      else if (got.size === P.carrots.length && atGoal) result = "win";
+      else if (got.size < P.carrots.length) result = "short";
+      else result = "nogoal";
+    }
+    return { trace, result, failAt, carrots: got.size, total: P.carrots.length, steps };
+  }
+  /* CORE END */
+
+  // ---------- Pictures (simple SVG, no emoji) ----------
+  const SVG_CARROT = `<svg class="carrot" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 12 C14 16 13 22 18 36 C19 38 21 38 22 36 C27 22 26 16 20 12Z" fill="#EA7A16" stroke="#9A4A0B" stroke-width="1.5"/><path d="M20 13 C17 6 13 5 12 6 C15 8 17 10 19 13Z M20 13 C21 5 24 3 26 4 C23 7 22 10 21 13Z M20 13 C25 8 29 9 30 10 C26 11 23 12 21 14Z" fill="#3F8F3A"/><path d="M17 20 h3 M18 26 h3" stroke="#9A4A0B" stroke-width="1.3"/></svg>`;
+  const SVG_ROCK = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 30 L10 16 L18 9 L28 11 L35 21 L33 31 Z" fill="#8C8577" stroke="#181715" stroke-width="2" stroke-linejoin="round"/><path d="M14 18 L20 15 M24 22 L29 20" stroke="#5E584D" stroke-width="2"/></svg>`;
+  const SVG_FLAG = `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="10" y="5" width="3" height="31" rx="1.5" fill="#181715"/><path d="M13 6 L33 11 L13 18 Z" fill="#F5C518" stroke="#181715" stroke-width="1.5"/><text x="21" y="33" font-size="7" font-weight="700" font-family="monospace" fill="#181715" text-anchor="middle">END</text></svg>`;
+  const SVG_BUNNY = `<svg viewBox="0 0 40 40" aria-hidden="true"><line x1="20" y1="2" x2="20" y2="7" stroke="#181715" stroke-width="2"/><circle cx="20" cy="2.5" r="2" fill="#F5C518" stroke="#181715"/><ellipse cx="13" cy="11" rx="4" ry="9" fill="#FFFEFB" stroke="#181715" stroke-width="2"/><ellipse cx="27" cy="11" rx="4" ry="9" fill="#FFFEFB" stroke="#181715" stroke-width="2"/><ellipse cx="13" cy="11" rx="1.6" ry="5.5" fill="#F5C518"/><ellipse cx="27" cy="11" rx="1.6" ry="5.5" fill="#F5C518"/><rect x="7" y="16" width="26" height="21" rx="10" fill="#FFFEFB" stroke="#181715" stroke-width="2"/><rect x="11" y="21" width="18" height="7" rx="3.5" fill="#181715"/><circle cx="16" cy="24.5" r="2" fill="#60A5FA"/><circle cx="24" cy="24.5" r="2" fill="#60A5FA"/><path d="M17 32 Q20 34 23 32" stroke="#181715" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
+
+  const state = { lvl: 0, prog: [], sel: null, into: null, mode: "change", runs: {}, done: {}, log: [], n: 0, anim: null, stepper: null };
+
+  function L() { return LEVELS[state.lvl]; }
+  function clone(p) { return p.map(it => Array.isArray(it) ? it.slice() : { n: it.n, body: it.body.slice() }); }
+  function msg(html, k) { const el = $("msg"); el.innerHTML = html; el.className = "msg" + (k ? " " + k : ""); }
+
+  // ---------- Levels ----------
+  function renderLevels() {
+    $("levels").innerHTML = LEVELS.map((lv, i) => {
+      const d = state.done[i];
+      return `<button class="chip ${d ? "done" : ""}" data-l="${i}" aria-pressed="${i === state.lvl}">${d ? "✓ " : ""}${i + 1} · ${lv.name}${d === "star" ? ' <span class="star">★</span>' : ""}</button>`;
+    }).join("");
+  }
+  $("levels").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) loadLevel(Number(b.dataset.l)); });
+
+  function loadLevel(i) {
+    stopAnim();
+    state.lvl = i; state.prog = L().start ? clone(L().start) : []; state.sel = null; state.into = null; state.mode = "change";
+    $("lvlTag").textContent = "Level " + (i + 1);
+    $("lvlName").textContent = L().name;
+    msg(L().tip, "info");
+    renderLevels(); drawBoard(); renderPalette(); renderProgram();
+  }
+
+  // ---------- Board ----------
+  let P = null, cs = 64;
+  function drawBoard() {
+    P = parseLevel(L());
+    cs = Math.max(44, Math.min(76, Math.floor(620 / P.W)));
+    const b = $("board");
+    b.style.setProperty("--cs", cs + "px");
+    b.style.gridTemplateColumns = `repeat(${P.W}, ${cs}px)`;
+    let html = "";
+    for (let y = 0; y < P.H; y++) for (let x = 0; x < P.W; x++) {
+      const k = x + "," + y, ch = L().map[y][x];
+      const inner = ch === "C" ? SVG_CARROT : ch === "#" ? SVG_ROCK : ch === "H" ? SVG_FLAG : "";
+      const label = ch === "C" ? "carrot" : ch === "#" ? "rock" : ch === "H" ? "END" : ch === "R" ? "start" : "grass";
+      html += `<div class="cell ${ch === "#" ? "rock" : ""}" data-k="${k}" aria-label="${label}">${inner}${L().numbers ? `<span class="nlab">${x}</span>` : ""}</div>`;
+    }
+    html += `<div class="bunny" id="bunny">${SVG_BUNNY}</div>`;
+    b.innerHTML = html;
+    placeBunny(P.start[0], P.start[1], true);
+    $("carrotCount").textContent = "0";
+    $("runCount").textContent = state.runs[state.lvl] || 0;
+  }
+  function placeBunny(x, y, instant) {
+    const el = $("bunny"); if (!el) return;
+    if (instant) { el.style.transition = "none"; requestAnimationFrame(() => { el.style.transition = ""; }); }
+    el.style.transform = `translate(${8 + x * (cs + 4)}px, ${8 + y * (cs + 4)}px)`;
+    el.classList.remove("hop"); void el.offsetWidth; if (!instant) el.classList.add("hop");
+  }
+  function clearBoardMarks() {
+    document.querySelectorAll("#board .cell").forEach(c => { c.classList.remove("got", "fail"); const t = c.querySelector(".trail"); if (t) t.remove(); });
+    placeBunny(P.start[0], P.start[1], true);
+    $("carrotCount").textContent = "0";
+    document.querySelectorAll(".blk.now, .blk.bad").forEach(b => b.classList.remove("now", "bad"));
+  }
+
+  // ---------- Palette & program editing ----------
+  function renderPalette() {
+    const lv = L();
+    let html = "";
+    if (lv.locked) html = `<p style="color:var(--muted)">On this level the blocks are fixed. Change only the <b>number</b> in the Repeat block.</p>`;
+    else {
+      html += "UDLR".split("").map(d => `<button class="btn arrow-btn" data-add="${d}" ${lv.arrows.includes(d) ? "" : "disabled"} aria-label="Add ${WORD[d]}">${ARROW[d]}</button>`).join("");
+      if (lv.repeat) html += `<button class="btn rep-btn" data-add="REP">Repeat block</button>`;
+    }
+    $("palette").innerHTML = html;
+  }
+  $("palette").addEventListener("click", e => {
+    const b = e.target.closest("[data-add]"); if (!b || b.disabled) return;
+    if (b.dataset.add === "REP") addRepeat(); else addArrow(b.dataset.add);
+  });
+
+  function edited() { stopAnim(); clearBoardMarks(); renderProgram(); }
+  function container(sel) { return sel.j === undefined ? state.prog : state.prog[sel.i].body; }
+  function addArrow(d) {
+    if (blockCount(state.prog) >= 30) { msg("That is a lot of blocks! Try a Repeat block, or delete some.", "bad"); return; }
+    const s = state.sel;
+    if (s && s.j !== undefined || s && Array.isArray(state.prog[s.i])) {
+      const arr = container(s), idx = s.j === undefined ? s.i : s.j;
+      if (state.mode === "before") { arr.splice(idx, 0, s.j === undefined ? [d] : d); if (s.j === undefined) { if (state.into !== null && state.into >= idx) state.into++; } }
+      else arr[idx] = s.j === undefined ? [d] : d;
+      state.sel = null; state.mode = "change";
+    } else if (s && !Array.isArray(state.prog[s.i]) && state.mode === "before") {
+      state.prog.splice(s.i, 0, [d]); if (state.into !== null && state.into >= s.i) state.into++;
+      state.sel = null; state.mode = "change";
+    } else if (state.into !== null) state.prog[state.into].body.push(d);
+    else state.prog.push([d]);
+    edited();
+  }
+  function addRepeat() {
+    if (state.prog.some(it => !Array.isArray(it) && it.body.length === 0)) { msg("Fill your empty Repeat block first (put arrows inside it).", "bad"); return; }
+    const s = state.sel;
+    let at = state.prog.length;
+    if (s && s.j === undefined && state.mode === "before") at = s.i;
+    state.prog.splice(at, 0, { n: 2, body: [] });
+    state.into = at; state.sel = null; state.mode = "change";
+    msg("Now tap arrows: they go <b>inside</b> the Repeat block. Tap <b>Done</b> on the Repeat block when you finish.", "info");
+    edited();
+  }
+  function renderProgram() {
+    const lv = L(), now = state.sel;
+    const isSel = (i, j) => now && now.i === i && now.j === j;
+    let html = state.prog.map((it, i) => {
+      if (Array.isArray(it)) return `<button class="blk ${isSel(i, undefined) ? "sel" : ""}" data-i="${i}" aria-label="Block ${i + 1}: ${WORD[it[0]]}">${ARROW[it[0]]}</button>`;
+      const body = it.body.map((d, j) => `<button class="blk ${isSel(i, j) ? "sel" : ""}" data-i="${i}" data-j="${j}" ${lv.locked ? "disabled" : ""} aria-label="Inside repeat: ${WORD[d]}">${ARROW[d]}</button>`).join("");
+      return `<div class="rep ${state.into === i ? "open" : ""} ${isSel(i, undefined) ? "sel" : ""}" data-rep="${i}">
+        <div class="rep-head">
+          ${lv.locked ? "Repeat" : `<button class="grab" data-i="${i}" aria-label="Select this Repeat block">Repeat</button>`}
+          <button class="btn rep-n-btn" data-nminus="${i}" aria-label="Fewer times">−</button>
+          <span class="rep-n num" style="display:inline-flex;align-items:center;justify-content:center" aria-live="polite">${it.n}</span>
+          <button class="btn rep-n-btn" data-nplus="${i}" aria-label="More times">+</button> times
+          ${!lv.locked && state.into === i ? `<button class="btn small" data-close="${i}" style="margin-left:auto">Done ✓</button>` : ""}
+          ${!lv.locked && state.into !== i ? `<button class="btn small" data-openrep="${i}" style="margin-left:auto">Add inside</button>` : ""}
+        </div>
+        <div class="rep-body">${body || '<span class="hint">Tap arrows to put them in here</span>'}</div>
+      </div>`;
+    }).join("");
+    if (!state.prog.length) html = `<span class="empty">Your program is empty. Tap an arrow block.</span>`;
+    $("program").innerHTML = html;
+    $("blockCount").textContent = blockCount(state.prog);
+    $("bestLine").innerHTML = lv.best ? `Fewest possible: <b>${lv.best}</b>` : lv.most ? `Most carrots possible: <b>${lv.most}</b>` : "";
+    renderEditBar();
+  }
+  function renderEditBar() {
+    const lv = L(), s = state.sel;
+    let html = "";
+    if (lv.locked) html = `<button class="btn" id="eReset">Start again</button>`;
+    else {
+      if (s) {
+        const isRep = s.j === undefined && !Array.isArray(state.prog[s.i]);
+        html += `<span class="hint">${isRep ? "Repeat block chosen." : "Block chosen. Tap an arrow to <b>change</b> it."}${state.mode === "before" ? " Now tap an arrow to <b>add it before</b> this block." : ""}</span>`;
+        html += `<button class="btn ${state.mode === "before" ? "on" : ""}" id="eBefore">Add a block before it</button>`;
+        html += `<button class="btn" id="eDel">Delete ${isRep ? "Repeat" : "block"}</button>`;
+        html += `<button class="btn" id="eDesel">Cancel</button>`;
+      } else {
+        html += `<span class="hint">Tap a block in your program to change or delete it.</span>`;
+        html += `<button class="btn" id="eUndo" ${state.prog.length ? "" : "disabled"}>Remove last</button>`;
+        html += `<button class="btn" id="eReset">${lv.start ? "Start again" : "Clear all"}</button>`;
+      }
+    }
+    $("editBar").innerHTML = html;
+  }
+  $("program").addEventListener("click", e => {
+    const t = e.target;
+    const minus = t.closest("[data-nminus]"), plus = t.closest("[data-nplus]");
+    if (minus || plus) {
+      const it = state.prog[Number((minus || plus).dataset[minus ? "nminus" : "nplus"])];
+      it.n = Math.max(2, Math.min(10, it.n + (minus ? -1 : 1)));
+      edited(); return;
+    }
+    const close = t.closest("[data-close]");
+    if (close) { state.into = null; msg("Repeat block finished. Press <b>Run</b> to test it!", "info"); edited(); return; }
+    const open = t.closest("[data-openrep]");
+    if (open) { state.into = Number(open.dataset.openrep); state.sel = null; msg("Tap arrows to add them inside the Repeat block.", "info"); renderProgram(); return; }
+    const blk = t.closest(".blk, .grab");
+    if (!blk || blk.disabled || L().locked) return;
+    const i = Number(blk.dataset.i), j = blk.dataset.j === undefined ? undefined : Number(blk.dataset.j);
+    const same = state.sel && state.sel.i === i && state.sel.j === j;
+    state.sel = same ? null : { i, j }; state.mode = "change";
+    renderProgram();
+  });
+  $("editBar").addEventListener("click", e => {
+    const id = e.target.closest("button") && e.target.closest("button").id;
+    if (!id) return;
+    if (id === "eBefore") { state.mode = state.mode === "before" ? "change" : "before"; renderEditBar(); return; }
+    if (id === "eDesel") { state.sel = null; state.mode = "change"; renderProgram(); return; }
+    if (id === "eDel") {
+      const s = state.sel;
+      if (s.j !== undefined) state.prog[s.i].body.splice(s.j, 1);
+      else { state.prog.splice(s.i, 1); if (state.into === s.i) state.into = null; else if (state.into !== null && state.into > s.i) state.into--; }
+      state.sel = null; state.mode = "change"; edited(); return;
+    }
+    if (id === "eUndo") {
+      if (state.into !== null && state.prog[state.into].body.length) state.prog[state.into].body.pop();
+      else { const gone = state.prog.pop(); if (gone && !Array.isArray(gone)) state.into = null; }
+      edited(); return;
+    }
+    if (id === "eReset") { state.prog = L().start ? clone(L().start) : []; state.sel = null; state.into = null; msg(L().tip, "info"); edited(); }
+  });
+
+  // ---------- Running ----------
+  function stopAnim() { if (state.anim) { clearTimeout(state.anim); state.anim = null; } state.stepper = null; setRunning(false); }
+  function setRunning(on) { $("runBtn").disabled = on; $("runBtn").textContent = on ? "Running…" : "▶ Run"; }
+  function blockEl(src) {
+    if (src.length === 1) return document.querySelector(`#program .blk[data-i="${src[0]}"]:not([data-j])`);
+    return document.querySelector(`#program .blk[data-i="${src[0]}"][data-j="${src[1]}"]`);
+  }
+  function prepareRun() {
+    if (!state.prog.length) { msg("Your program is empty. Add some arrow blocks first.", "bad"); return null; }
+    if (state.prog.some(it => !Array.isArray(it) && !it.body.length)) { msg("A Repeat block is empty. Put arrows inside it.", "bad"); return null; }
+    state.sel = null; state.into = null; renderProgram();
+    clearBoardMarks();
+    const r = run(L(), state.prog);
+    return { r, k: 0 };
+  }
+  function showStep(st) {
+    const r = st.r, s = st.k;
+    document.querySelectorAll(".blk.now").forEach(b => b.classList.remove("now"));
+    const step = r.steps[s];
+    if (s === r.failAt) {
+      const [x0, y0] = s === 0 ? P.start : [r.trace[s - 1].x, r.trace[s - 1].y];
+      const [dx, dy] = DIRS[step.d];
+      const cell = document.querySelector(`#board .cell[data-k="${x0 + dx},${y0 + dy}"]`);
+      if (cell) cell.classList.add("fail");
+      const b = blockEl(step.src); if (b) b.classList.add("bad");
+      const bun = $("bunny"); bun.classList.remove("ouch"); void bun.offsetWidth; bun.classList.add("ouch");
+      return false;
+    }
+    const t = r.trace[s];
+    const b = blockEl(step.src); if (b) b.classList.add("now");
+    placeBunny(t.x, t.y);
+    const cell = document.querySelector(`#board .cell[data-k="${t.x},${t.y}"]`);
+    if (cell && !cell.querySelector(".trail") && L().map[t.y][t.x] === ".") cell.insertAdjacentHTML("beforeend", `<span class="trail"></span>`);
+    if (t.carrot && cell) cell.classList.add("got");
+    $("carrotCount").textContent = r.trace.slice(0, s + 1).filter(q => q.carrot).length;
+    return true;
+  }
+  function stepText(r, s) {
+    const st = r.steps[s];
+    return `step ${s + 1} (${ARROW[st.d]} ${WORD[st.d]}${st.round ? `, round ${st.round} of the Repeat` : ""})`;
+  }
+  function finish(st) {
+    const r = st.r, lv = L(), blocks = blockCount(state.prog);
+    state.runs[state.lvl] = (state.runs[state.lvl] || 0) + 1;
+    $("runCount").textContent = state.runs[state.lvl];
+    let text, kind, short;
+    if (r.result === "wall") { text = `Bump! Robo Rabbit hopped off the grid at ${stepText(r, r.failAt)}. That block is red. Fix it and run again.`; kind = "bad"; short = "Hopped off the grid"; }
+    else if (r.result === "rock") { text = `Ouch, a rock! At ${stepText(r, r.failAt)}. That block is red. Fix it and run again.`; kind = "bad"; short = "Hit a rock"; }
+    else if (r.result === "short") { const left = r.total - r.carrots; text = `The program ended, but ${left} carrot${left === 1 ? " is" : "s are"} still left. Add more steps.`; kind = "bad"; short = `${left} carrot${left === 1 ? "" : "s"} left`; }
+    else if (r.result === "nogoal") { text = `Robo Rabbit did not finish on the END flag. Add more steps.`; kind = "bad"; short = "Missed the END"; }
+    else if (r.result === "end") {
+      if (r.carrots >= lv.most) { text = `You reached the END with <b>${r.carrots} carrots</b>. That is the most possible!`; kind = "good"; short = `END with ${r.carrots} carrots ★`; markDone("star"); }
+      else { text = `You reached the END with <b>${r.carrots} carrot${r.carrots === 1 ? "" : "s"}</b>. Can you find a path with more?`; kind = "info"; short = `END with ${r.carrots} carrots`; markDone("done"); }
+    } else {
+      if (lv.locked) { const n = state.prog[0].n; text = `Yes! With <b>${n}</b> repeats the frog-rabbit reaches the carrot on 10. Did it land on 10 at the end of a jump, or before slipping back?`; kind = "good"; short = `Repeat ${n} times ✓`; markDone("star"); }
+      else if (lv.best && blocks <= lv.best) { text = `All carrots! You used <b>${blocks} blocks</b>: the fewest possible ★`; kind = "good"; short = `All carrots, ${blocks} blocks ★`; markDone("star"); }
+      else { text = `All carrots! You used <b>${blocks} blocks</b>. Can you do it with ${lv.best}?` + (lv.repeat ? " Hint: try a Repeat block." : ""); kind = "good"; short = `All carrots, ${blocks} blocks`; markDone("done"); }
+    }
+    msg(text, kind);
+    addLog(blocks, short, kind === "bad" ? "r-fail" : "r-win");
+  }
+  function markDone(level) { if (state.done[state.lvl] !== "star") state.done[state.lvl] = level; renderLevels(); }
+  function addLog(blocks, text, cls) {
+    state.n++;
+    state.log.unshift({ n: state.n, lvl: state.lvl + 1, blocks, text, cls });
+    $("logBody").innerHTML = state.log.map(r => `<tr><td class="num">${r.n}</td><td class="num">${r.lvl}</td><td class="num">${r.blocks}</td><td class="${r.cls}">${r.text}</td></tr>`).join("");
+  }
+  $("runBtn").onclick = () => {
+    stopAnim();
+    const st = prepareRun(); if (!st) return;
+    setRunning(true);
+    msg("Running…", "info");
+    const tick = () => {
+      if (st.k >= st.r.steps.length || st.k > (st.r.failAt < 0 ? 1e9 : st.r.failAt)) { setRunning(false); state.anim = null; finish(st); return; }
+      const ok = showStep(st); st.k++;
+      if (!ok) { setRunning(false); state.anim = null; finish(st); return; }
+      state.anim = setTimeout(tick, 430);
+    };
+    state.anim = setTimeout(tick, 250);
+  };
+  $("stepBtn").onclick = () => {
+    if (state.anim) stopAnim();
+    if (!state.stepper) { const st = prepareRun(); if (!st) return; state.stepper = st; }
+    const st = state.stepper;
+    if (st.k >= st.r.steps.length) { state.stepper = null; finish(st); return; }
+    const ok = showStep(st);
+    msg(ok ? `Did ${stepText(st.r, st.k)}. Press <b>Step by step</b> again for the next one.` : `Stopped at ${stepText(st.r, st.k)}.`, "info");
+    st.k++;
+    if (!ok) { state.stepper = null; finish(st); return; }
+    if (st.k >= st.r.steps.length) { state.stepper = null; finish(st); }
+  };
+  $("resetBtn").onclick = () => { stopAnim(); clearBoardMarks(); msg(L().tip, "info"); };
+
+  loadLevel(0);
+})();
+</script>
+</body>
+</html>
