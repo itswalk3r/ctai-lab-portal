@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>How a Camera Sees · Grade 7 · CTAI Lab Portal</title>
+<style id="srasta-brand">
+/* Srasta Solutions · CTAI Lab Portal · shared styles
+   Brand tokens: Video/brand/tokens.json (tech style), light cream work areas. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap");
+
+:root {
+  --canvas: #FAF9F5;
+  --surface: #FFFEFB;
+  --surface-2: #F3EFE6;
+  --surface-3: #E9E3D7;
+  --ink: #141413;
+  --ink-2: #3F3C38;
+  --muted: #6B6660;
+  --line: rgba(20, 20, 19, 0.12);
+  --line-strong: rgba(20, 20, 19, 0.22);
+  --dark: #181715;
+
+  --gold: #F5C518;
+  --gold-bright: #FACC15;
+  --gold-text: #B45309;
+  --gold-tint: rgba(245, 197, 24, 0.22);
+  --cobalt: #2563EB;
+  --cobalt-deep: #1D4ED8;
+  --cobalt-tint: rgba(37, 99, 235, 0.10);
+  --good: #15803D;
+  --good-tint: rgba(21, 128, 61, 0.12);
+  --bad: #B91C1C;
+  --bad-tint: rgba(185, 28, 28, 0.10);
+
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--font-body);
+  background: var(--canvas);
+  color: var(--ink);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1.15; margin: 0; }
+p { margin: 0; }
+button { font: inherit; }
+a { color: var(--cobalt); }
+
+/* ---------- Header bar (dark, holds the logo) ---------- */
+.topbar {
+  background: var(--dark);
+  color: #F8FAFC;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 24px;
+  min-height: 60px;
+}
+.topbar .logo { height: 40px; width: auto; display: block; }
+.topbar .divider { width: 1px; align-self: stretch; background: rgba(248, 250, 252, 0.16); margin: 6px 0; }
+.topbar .crumb { font-family: var(--font-display); font-weight: 600; font-size: 1rem; color: #F8FAFC; }
+.topbar .crumb small { display: block; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: #A1A8B8; font-weight: 500; }
+.topbar .spacer { flex: 1; }
+.topbar a.back {
+  color: #F8FAFC; text-decoration: none; font-weight: 600; font-size: 0.9rem;
+  border: 1px solid rgba(248, 250, 252, 0.22); border-radius: 999px; padding: 6px 14px;
+}
+.topbar a.back:hover { border-color: var(--gold); color: var(--gold); }
+body.embed .topbar { display: none; }
+
+/* ---------- Layout ---------- */
+.wrap { max-width: 1240px; margin: 0 auto; padding: 24px; }
+.eyebrow {
+  font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--gold-text); font-weight: 700;
+}
+.lede { color: var(--ink-2); font-size: 1.02rem; max-width: 70ch; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 18px; }
+.panel h3 { font-size: 1.05rem; margin-bottom: 10px; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+  font-weight: 600; font-size: 0.95rem; padding: 10px 18px; border-radius: 999px; cursor: pointer;
+  transition: transform 0.16s var(--ease), background 0.16s, border-color 0.16s;
+}
+.btn:hover { border-color: var(--ink); }
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.btn.primary { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+.btn.primary:hover { background: var(--gold-bright); }
+.btn.blue { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
+.btn.blue:hover { background: var(--cobalt-deep); }
+.btn.small { padding: 6px 12px; font-size: 0.85rem; }
+.btn:focus-visible, .chip:focus-visible, .tab:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+
+/* ---------- Tabs / chips ---------- */
+.tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--surface-2); border-radius: 999px; border: 1px solid var(--line); flex-wrap: wrap; }
+.tab {
+  border: 0; background: transparent; padding: 8px 16px; border-radius: 999px; font-weight: 600; color: var(--muted); cursor: pointer;
+}
+.tab[aria-selected="true"] { background: var(--ink); color: var(--canvas); }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-strong); background: var(--surface);
+  border-radius: 999px; padding: 6px 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; color: var(--ink-2);
+}
+.chip[aria-pressed="true"] { background: var(--cobalt-tint); border-color: var(--cobalt); color: var(--cobalt-deep); }
+
+.tag {
+  display: inline-block; font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 6px; font-weight: 700; background: var(--surface-2); color: var(--ink-2);
+}
+.tag.gold { background: var(--gold-tint); color: var(--gold-text); }
+.tag.blue { background: var(--cobalt-tint); color: var(--cobalt-deep); }
+.tag.good { background: var(--good-tint); color: var(--good); }
+
+.num { font-family: var(--font-mono); font-weight: 700; }
+
+/* ---------- Message strip ---------- */
+.msg {
+  border-radius: var(--r-sm); padding: 10px 14px; font-weight: 500; background: var(--surface-2); color: var(--ink-2);
+  border: 1px solid var(--line);
+}
+.msg.good { background: var(--good-tint); color: var(--good); border-color: rgba(21,128,61,.3); }
+.msg.bad { background: var(--bad-tint); color: var(--bad); border-color: rgba(185,28,28,.25); }
+.msg.info { background: var(--cobalt-tint); color: var(--cobalt-deep); border-color: rgba(37,99,235,.25); }
+
+details.learn { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+details.learn summary { cursor: pointer; padding: 14px 18px; font-weight: 700; font-family: var(--font-display); }
+details.learn > div { padding: 0 18px 18px; color: var(--ink-2); }
+details.learn ul { margin: 8px 0; padding-left: 20px; }
+
+table.log { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+table.log th, table.log td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+table.log th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+</style>
+<script id="srasta-registry">
+/* CTAI Lab Portal registry: every grade and session from SESSION_MAP.md.
+   status: "ready" = portal tool built · "external" = runs on another site (guide in the session pack)
+           "planned" = not built yet.  Add new tools here; the portal home page reads this list. */
+window.CTAI_REGISTRY = {
+  grades: [
+    { grade: 3, strand: "CTAI", sessions: [
+      { n: 1, title: "Secret Codes", blurb: "Caesar cipher wheel: encode, decode, then crack an unknown shift.", chapters: "Ch 1 What's in a Name?", tool: "Cipher Wheel", status: "ready", href: "tools/g3-cipher-wheel/index.html" },
+      { n: 2, title: "Robo Rabbit", blurb: "Plan, run and debug arrow programs on a grid.", chapters: "Ch 3, 4, 10, 14", tool: "Grid Robot", status: "ready", href: "tools/g3-grid-robot/index.html" },
+      { n: 3, title: "Mirror & Fold Lab", blurb: "Mirror pictures, fold and punch paper, and see block towers from every side.", chapters: "Ch 2, 5, 8, 14", tool: "Mirror & Fold Lab", status: "ready", href: "tools/g3-mirror-fold/index.html" }
+    ]},
+    { grade: 4, strand: "CTAI", sessions: [
+      { n: 1, title: "Parity Magic", blurb: "How computers catch errors: find the flipped coin.", chapters: "Ch 3 Patterns Around Us", tool: "Parity Grid", status: "ready", href: "tools/g4-parity-grid/index.html" },
+      { n: 2, title: "Sorting Network", blurb: "Numbers race through compare-and-swap gates.", chapters: "Ch 4 Thousands Around Us", tool: "Sorting Network", status: "ready", href: "tools/g4-sorting-network/index.html" },
+      { n: 3, title: "Button Machines", blurb: "Input → rule → output, then build one in Scratch.", chapters: "Ch 7, 9, 10", tool: "Rule Machine → Scratch", status: "ready", href: "tools/g4-rule-machine/index.html" }
+    ]},
+    { grade: 5, strand: "CTAI & ML", sessions: [
+      { n: 1, title: "Find the Fake Coin", blurb: "One by one, halving or splitting into three: how computers search.", chapters: "Ch 8 Weight and Capacity", tool: "Fake Coin Finder", status: "ready", href: "tools/g5-fake-coin/index.html" },
+      { n: 2, title: "Guess the Rule", blurb: "Learn rules from examples, then watch a computer learn yours.", chapters: "Ch 6, 7, 9", tool: "Rule Learner", status: "ready", href: "tools/g5-rule-learner/index.html" },
+      { n: 3, title: "Cat vs Dog Classifier", blurb: "Train your first AI model on photos and try to fool it.", chapters: "Ch 7, 15", tool: "Teachable Machine", status: "external", href: "https://teachablemachine.withgoogle.com/train/image" }
+    ]},
+    { grade: 6, strand: "CTAI & ML", sessions: [
+      { n: 1, title: "Star Pattern Studio", blurb: "Step around a circle of points: which steps make stars?", chapters: "CT Ch 5 Prime Time", tool: "Circle Stars → Scratch", status: "ready", href: "tools/g6-circle-stars/index.html" },
+      { n: 2, title: "AI Plant Classification", blurb: "Train a multi-class plant classifier on real data.", chapters: "AI Ch 1–2, CT Ch 4", tool: "Teachable Machine", status: "external", href: "https://teachablemachine.withgoogle.com/train/image" },
+      { n: 3, title: "Kindness Detector", blurb: "An AI that reads messages, inside a Scratch chat app.", chapters: "AI Ch 3–4", tool: "ML for Kids + Scratch", status: "external", href: "https://machinelearningforkids.co.uk" }
+    ]},
+    { grade: 7, strand: "CTAI & ML", sessions: [
+      { n: 1, title: "How a Camera Sees", blurb: "Binary bulbs, pixel art, shades of grey, then your own webcam photo as numbers.", chapters: "CT Ch 3, AI Ch 1", tool: "How a Camera Sees", status: "ready", href: "tools/g7-camera-sees/index.html" },
+      { n: 2, title: "Rock Paper Scissors AI", blurb: "Live computer vision: play against your own model.", chapters: "AI Ch 1–2", tool: "Teachable Machine", status: "external", href: "https://teachablemachine.withgoogle.com/train/image" },
+      { n: 3, title: "Predict It", blurb: "A number-based model that predicts, plus charts.", chapters: "AI Ch 1, 3", tool: "ML for Kids + Scratch", status: "external", href: "https://machinelearningforkids.co.uk" }
+    ]},
+    { grade: 8, strand: "CTAI & ML", sessions: [
+      { n: 1, title: "Rules vs Data", blurb: "Clean data, write rules, measure accuracy.", chapters: "AI Ch 1, CT Ch 5", tool: "Rule Builder & Accuracy Lab", status: "ready", href: "tools/g8-rules-vs-data/index.html" },
+      { n: 2, title: "AI Project Lifecycle", blurb: "A waste-sorter from problem to reflection.", chapters: "AI Ch 1–2", tool: "Teachable Machine + Lifecycle Canvas", status: "ready", href: "tools/g8-lifecycle-canvas/index.html" },
+      { n: 3, title: "Bias Audit: Fix the Model", blurb: "Break a model with lopsided data, then fix it.", chapters: "AI Ch 3–4", tool: "Teachable Machine + Bias Results Sheet", status: "ready", href: "tools/g8-bias-results/index.html" }
+    ]}
+  ]
+};
+
+/* Shared helper: ?embed=1 hides the header bar when a tool sits inside the LMS. */
+(function () {
+  if (new URLSearchParams(location.search).get("embed") === "1") {
+    document.documentElement.classList.add("embed");
+    document.addEventListener("DOMContentLoaded", function () { document.body.classList.add("embed"); });
+  }
+})();
+
+</script>
+<style>
+  .intro { margin-bottom: 14px; }
+  .intro h1 { font-size: 1.9rem; margin: 4px 0 6px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
+  .side { display: grid; gap: 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .hint { font-size: .86rem; color: var(--muted); }
+  .ok { color: var(--good); font-weight: 700; }
+  .label { font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-weight: 700; }
+
+  /* ---- Step bar ---- */
+  .stepbar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+  .stepbtn {
+    display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer;
+    border: 1.5px solid var(--line-strong); background: var(--surface); border-radius: var(--r-md);
+    padding: 10px 12px; font: 600 .92rem var(--font-body); color: var(--ink-2); min-height: 56px;
+  }
+  .stepbtn .n { flex: none; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 700; background: var(--surface-3); color: var(--ink); }
+  .stepbtn[aria-current="step"] { border-color: var(--dark); background: var(--dark); color: #fff; }
+  .stepbtn[aria-current="step"] .n { background: var(--gold); }
+  .stepbtn.done .n { background: var(--good); color: #fff; }
+  .stepbtn:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+
+  /* ---- Step card ---- */
+  .step { display: none; }
+  .step.active { display: block; }
+  .stage { padding: 20px; }
+  .step-head h2 { font-size: 1.45rem; margin: 2px 0 4px; }
+  .step-head p { margin: 0 0 12px; color: var(--ink-2); font-size: 1.02rem; }
+  .tasks { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; }
+  .tasks li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: var(--r-sm); background: var(--surface-2); font-weight: 600; }
+  .tasks li .box { flex: none; width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line-strong); background: var(--surface); display: flex; align-items: center; justify-content: center; font-size: .8rem; color: #fff; }
+  .tasks li.done .box { background: var(--good); border-color: var(--good); }
+  .tasks li.done { color: var(--good); }
+  .tasks li.now { box-shadow: inset 0 0 0 2px var(--gold); background: var(--gold-tint); }
+  .tasks button.tlink { all: unset; cursor: pointer; flex: 1; }
+  .tasks li.now button.tlink { text-decoration: underline; text-underline-offset: 3px; }
+  .tasks button.tlink:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; border-radius: 4px; }
+  .step-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+  .btn.big { font-size: 1.1rem; padding: 14px 26px; }
+  details.bonus { margin-top: 14px; border: 1.5px dashed var(--line-strong); border-radius: var(--r-md); background: var(--surface); }
+  details.bonus summary { cursor: pointer; padding: 10px 14px; font-weight: 700; color: var(--gold-text); }
+  details.bonus summary:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+  details.bonus > div { padding: 0 14px 14px; }
+
+  /* ---- Step 1 · bulbs ---- */
+  .bulbs { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin: 8px 0 6px; }
+  .bulb {
+    width: 104px; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer;
+    background: none; border: 0; padding: 6px; border-radius: var(--r-md); font-family: var(--font-body);
+  }
+  .bulb:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+  .bulb .glass { width: 78px; height: 78px; border-radius: 50%; background: var(--surface-3); border: 3px solid var(--ink-2); transition: background .15s, border-color .15s; }
+  .bulb .cap { width: 34px; height: 14px; margin-top: -10px; background: var(--ink-2); border-radius: 0 0 6px 6px; }
+  .bulb[aria-pressed="true"] .glass { background: var(--gold); border-color: #A77E00; }
+  .bulb .pv { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; color: var(--ink); }
+  .bulb .bit { font-family: var(--font-mono); font-weight: 700; font-size: 1.25rem; color: var(--cobalt-deep); }
+  .sumline { text-align: center; font-family: var(--font-mono); font-weight: 700; font-size: 1.05rem; color: var(--ink-2); min-height: 1.5em; }
+  .total { text-align: center; margin: 4px 0 12px; }
+  .total .big { font-family: var(--font-display); font-weight: 700; font-size: 3.4rem; line-height: 1; }
+  .total .bin { font-family: var(--font-mono); font-weight: 700; font-size: 1.2rem; letter-spacing: .2em; background: var(--dark); color: var(--gold); padding: 4px 12px; border-radius: var(--r-sm); margin-left: 12px; vertical-align: middle; }
+  .agebox { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+  .numin { font: 700 1.1rem var(--font-mono); width: 80px; padding: 8px 10px; border-radius: var(--r-sm); border: 2px solid var(--line-strong); background: var(--surface); }
+  .numin:focus { outline: 3px solid var(--cobalt); outline-offset: 1px; }
+  .quiz .opts { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+  .quiz .btn.right { background: var(--good-tint); border-color: var(--good); color: var(--good); }
+  .quiz .btn.wrong { background: var(--bad-tint); border-color: var(--bad); color: var(--bad); }
+
+  /* ---- Pixel grids (steps 2 and 3) ---- */
+  .pixarea { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; }
+  .pgrid { display: grid; touch-action: none; user-select: none; }
+  .ph { font-family: var(--font-mono); font-size: .68rem; color: var(--muted); text-align: center; font-weight: 700; padding-bottom: 4px; }
+  .cell { width: 42px; height: 42px; border: 1px solid var(--line-strong); background: #fff; cursor: pointer; padding: 0; margin: -0.5px; font: 700 .72rem var(--font-mono); }
+  .cell.on { background: var(--dark); }
+  .cell:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 1px; position: relative; z-index: 2; }
+  .rd { display: flex; align-items: center; gap: 8px; padding-left: 12px; font-family: var(--font-mono); font-weight: 700; white-space: nowrap; }
+  .rd .bn { letter-spacing: .1em; color: var(--ink-2); }
+  .rd .dn { color: var(--cobalt-deep); min-width: 32px; text-align: right; }
+  .rd .st { width: 16px; }
+  .target { display: grid; gap: 4px; font-family: var(--font-mono); font-weight: 700; font-size: 1.05rem; min-width: 150px; }
+  .target div { display: flex; justify-content: space-between; gap: 10px; padding: 4px 10px; border-radius: 6px; background: var(--surface-2); }
+  .target div.match { background: var(--good-tint); color: var(--good); }
+  .codebox { font-family: var(--font-mono); font-weight: 700; background: var(--dark); color: var(--gold); padding: 10px 12px; border-radius: var(--r-sm); word-break: break-word; }
+
+  /* ---- Step 3 · grey ---- */
+  .gcell { width: 50px; height: 50px; }
+  .numgrid { display: grid; grid-template-columns: repeat(6, 34px); gap: 2px; font-family: var(--font-mono); font-weight: 700; font-size: .78rem; }
+  .numgrid span { height: 26px; display: flex; align-items: center; justify-content: center; background: var(--surface-2); border-radius: 4px; }
+  .numgrid span.match { background: var(--good-tint); color: var(--good); }
+  .brush { display: grid; gap: 10px; min-width: 230px; }
+  .swatches { display: flex; gap: 8px; }
+  .swatch { width: 54px; height: 54px; border-radius: var(--r-sm); border: 2px solid var(--line-strong); cursor: pointer; font: 700 .8rem var(--font-mono); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; }
+  .swatch[aria-pressed="true"] { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .swatch:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+  .preview { display: flex; align-items: center; gap: 12px; }
+  .preview .sq { width: 64px; height: 64px; border-radius: var(--r-sm); border: 2px solid var(--line-strong); }
+  .preview .v { font-family: var(--font-display); font-weight: 700; font-size: 2.2rem; }
+  input[type=range] { width: 100%; accent-color: var(--cobalt); height: 28px; }
+  .bulbs8 { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+  .b8 { border: 1.5px solid var(--line-strong); background: var(--surface); border-radius: 8px; padding: 6px 0 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; font: 700 .7rem var(--font-mono); color: var(--ink-2); }
+  .b8 i { width: 18px; height: 18px; border-radius: 50%; background: var(--surface-3); border: 2px solid var(--ink-2); }
+  .b8[aria-pressed="true"] i { background: var(--gold); border-color: #A77E00; }
+  .b8:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 1px; }
+  .rgbnote { display: flex; gap: 12px; align-items: center; }
+  .rgbnote .sq { width: 56px; height: 56px; border-radius: var(--r-sm); border: 2px solid var(--line-strong); flex: none; }
+
+  /* ---- Step 4 · webcam ---- */
+  .camtop { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; margin-bottom: 14px; }
+  .camview { width: 220px; height: 220px; border-radius: var(--r-md); background: var(--dark); overflow: hidden; position: relative; flex: none; }
+  .camview video, .camview canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .camview video { transform: scaleX(-1); }
+  .camview .tagline { position: absolute; left: 8px; bottom: 8px; background: rgba(24,23,21,.8); color: #fff; font: 700 .7rem var(--font-mono); padding: 3px 8px; border-radius: 6px; }
+  .camctl { display: grid; gap: 10px; flex: 1; min-width: 220px; }
+  .bigpx { display: grid; grid-template-columns: repeat(16, 32px); width: max-content; border: 2px solid var(--dark); touch-action: manipulation; }
+  .bigpx button { width: 32px; height: 32px; border: 0; padding: 0; margin: 0; cursor: pointer; font: 700 .62rem var(--font-mono); color: transparent; }
+  .bigpx.nums button { color: inherit; }
+  .bigpx button:focus-visible { outline: 3px solid var(--cobalt); outline-offset: -3px; }
+  .bigpx button.mark-dark { box-shadow: inset 0 0 0 3px var(--cobalt); }
+  .bigpx button.mark-bright { box-shadow: inset 0 0 0 3px var(--gold); }
+  .pxinfo { font-family: var(--font-mono); font-weight: 700; min-height: 1.4em; }
+  .bigidea { background: var(--dark); color: #fff; border-radius: var(--r-md); padding: 14px 16px; margin-top: 14px; }
+  .bigidea b { color: var(--gold); }
+  label.tog { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+  label.tog input { width: 18px; height: 18px; accent-color: var(--cobalt); }
+
+  /* ---- Sidebar ---- */
+  .prog { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .prog li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; border-radius: var(--r-sm); background: var(--surface-2); font-weight: 600; font-size: .92rem; }
+  .prog li.done { background: var(--good-tint); color: var(--good); }
+  .prog li .c { font-family: var(--font-mono); font-size: .8rem; }
+  .log-wrap { max-height: 280px; overflow: auto; }
+  .learn-row { margin-top: 18px; }
+
+  @media (max-width: 1100px) {
+    .layout { grid-template-columns: 1fr; }
+    .side { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .stepbar { grid-template-columns: repeat(2, 1fr); }
+    .bulb { width: 64px; } .bulb .glass { width: 52px; height: 52px; }
+    .cell { width: 32px; height: 32px; }
+    .bigpx { grid-template-columns: repeat(16, 20px); } .bigpx button { width: 20px; height: 20px; font-size: .45rem; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <img class="logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAAB3CAYAAAAtiRZCAAAi60lEQVR42u3deZRdVZU/8O/e59z7XlIkZK5UKoAoCiiDSoCkKgyRQVDECaO2qCjKoNA2g4iIREBAJkVsRX6NYi/bbkR+4AQ2ooYhSSUQARVRcABCUlUZSMhY9e49Z+/+41UlVa9CSM1D9metkEWq1n333nfu2efsewbAGGOMMcYYY4wxxhhjjDHGGGOMMcYYY4wxxhhjjDHGGGOMMcYYY4wxxhhjjDHGGGOMMcYYY4wxxhhjjDHGGGOMMcYYY4wxxhhjjDHGGGOMMcYYY4wxxhhjjDHGGGOMMcYYY4wxxhhjjDFDCI2Ei9DnUERjsRoqxdIgnUPBw4H8Wjp8S3OPrmE+xqGQHgcHIA7CBTggBKgnWQ2XPtPT6xiw7xwgLPKHQlGEgyKCkCD8nsNjM2YgH/JldjHGIhQml6Aeg1lmffY8zcCWVymbHkV/CAQFOOgwqBE8JH2W6lpW9OlR70SKWj8DgN9a5gTZT5rCY3PnDspTO+j8cD1xXZK+ASzHS6C3SbO+XjlWQ1HwNMAFXAHnQKLYxMhOAdCzind08hp4vRM0eN+Kd4DkFCF5c2zwj6nyf7vl2c9oLrKh9v3HBv4gefo+AlIVAAw4hhyU+8uBcNWQK68Kyhf4w9nx24m1XkRfo04mesANSvT18BLxB45jTgY2btlxpMHYCLrTedTGIV5NkgNB0MQSj+nzMlfrz3YJXR8jGG1ljjzi+2qSM4D8P60HMgy0Lkj3TZxcCKL3cYIJAAApPxSD0jYq30GNmX7Wzw639LxFmhwsiieJAB3ENh4RQFzukUAAifgti15CdeHRIVMZL0VNzP1Cl9DeGjqcOwOi2BSjHpMOofPNFxWOZZbzABzDKQrQtjIrg9dslIA1HPWdO/O96iJMiJT8yXlM0yEcQIgAEGKMONXPyu/o2wZr8iZRPMwOEzreA3KARDRmgY8cNbv0D+uBDGFhUfIp8vpV9lSNHJBs8KMvFQBpxbW9CR5DrKUMjeU0GhHAKY6RSPeFhcm5vj7/nyFRDkr+Sj+K9paKfKVGgFPsppFu0idxHL0Zmwc50I2WPPkqSD7LKVJkgJQG994xAxJQkihnuLr4aLf6LTq4jZtXfR4LgGzBLb6+j4PHUiSS4wYuYEKXMhcALmJaEuV6VZxCNGjNAgsgOw4e6TxyOo8JVPklMpe7k73t1nf791IgtuhdLg2X9UE0InblqESD9ZBKWwDRDsGkBLDHRPH4XliURF+X3zmolfLi9N1Cepq+QuNBMsAVMCtuTs8HsisH8x2H5Ml/chHvqQwcW3t5NMBllsrPSWzVS9LZ8Z5ufloCD3Avz1nj9oNQe9nvsQSIW7B4QyG/tM9TVyV/hivghFcK/loCOMF746LkNCD/vqWwhlzw8GeSp1tYQdIhvnNb+Is51oB0Db1Cupd0x+FFyzciUdCoV7lZqgQPRUoMBvCHzVn+3rFHYnXvWznpfpLJz8EDn9rQ8n8IROOYMYkSQPPODzp7IAa85IiOpJnZ04NSKS+smiKcPcQJ9pMdvCYnBlSxiZ0eQ4cOfCpL74QLe/jv+SJ9XForeqxpOcgpsAKqG2n7TyBDd/xslr8aGlWuOl+1zKZQJJQAyPFffH9+Dl2+86VMl2J3yZOfgbQG2rPSqVtPh/YkwqiOwU8BgeoLBLSCelAnKRiMLRzpk1SfP9Gn3+XDeIOkycPMqJYdpO/YATGiOY88e1dKZQ35AKKLCvsIy2J2mCgd8t2cAgj6dBS6yWXuf9e41pcnvXI/i3biTiSIo4qv0kJXFNUDmpRy5UIxW01vwct9VelgT1QN1n1etxFUTItjk6IczFHOZEcnAUCngF0EpEV/yqXwAZqDMNDnGBcl3+ZR+EzHSnlrQ0IqzjUFYoZFLsmPe7VRRn3f4OG5LnU/1rAtCLf3OiTgASa5CSj+HmM2b8bL2ymbfueey02bqkbtNlp2mEXYsgUYPV59a0mTIgCMLS2jA7o3KEIVtOpBVE1JellfKHx0ya9cisPbGwDMQIzYIqpHJ7uHv2z3fuyMImJff886H14K/i4u0ru7ZD22V+aKQNyid7tC+BANg5GAu0QKS0g+wwVM7FhpcAJIhvuZw2l+FprRZ99Vy+BF8vIwwA2De7db1wN4Ue/Er7CH/6ww3UCEZGtKqwTA0Uko+plAWDCQZ5Y3uBPZ43StfJATIGaYT6R7sqfXtTcyJANcirpYSi8EsisGrMEzH8VI7jxQ5+ABB0iQa3hSvJzegBL65PXM5g0D9HJaAWzq9b2ZB8aJ2294CHgjHdD7z+hTheQjnODkynQpe0By/RmI6pgxuT2IaAlwKb0vZsnHgfy2XSGAMIZ07wOjAD224whr9oAEfZ6j/yQdjmaYfglmNCvcLAFXk9/WTVUFOIUXpX8ZyPN5+RGMZ9B1YBQ6pdUcEHNtKok/lYUu1fbKemtXACCnF+kSP2vATrYq2QdAp/ZnW0rwZzwzXloOHruoo3eQmnNDqy7SxYW9hfUqANSpzCWABP3zhlI4TVWvR8XzUf7C9Spdkr7BAsggK3G6N0D7dxyqCQcw8G2a3dJoVX0/d081v1FyfYY69lMjANLDdemOc+99aYxPLuECHdBx1B0BUAIAmlc1u6URdflPNNf/T2mHVq0A7FElQjfpYowdkDRbwCEugZcOvQ/JkTPrjbvaCJ3hat48cJB4DadU2zFtTgSIIEjki8bPwcsuDd+WDAs7lbkAuAJNiUFv0PnDd57diAggBZLRTNu+BCJAMkQAC6yYD0BPZDY2QumXnaa6RUBBr0dW2GtAWoINhaPhcE5lGoEKgAT9hWvNb28rG5EpfFEyrGbXeVQWF3CYSPJ5DEjKlfboeL/IASr6Inz4vZWo4eHLb08+5Dx9sEuZSwFE3JbMzu4DAJqBLRF6gQRspg41qZbTp++K3p9uAWQwBWqNHUZ9ULmbqHncNZcNGAzCtLjTiJnyhM0iVIr9HjwWYIxArmOHYmXqSjKsdsIXdXyZT7PwN4V+uUupzgEwzs8W+CP6/YFSbd5O6QzYaL2P4UAXYzpIr66c0MsJIK36N5Z8XsffT2eFJYi4iZKKZ6ScurxCHx7ZqayhHUBcvgyq/6C2Fp0o4FJ4Zj7SivpABfHBW/tIOLmICzi0y4RRB3DUy6k++2uXIuPD9yXX/+VCRSorwWh2dKMuwJh+XlLs8ZhD2t/FaATI0V4o+EOsMA2D4h79Va5Ae1WmriCIonwR1WNVl0p0c369lPRJrkhlcUpTxOv1IzmVNaQDCM3EBgIWdLr9ASDSLwzoi9FdGelhHV97tlWMW+C4X2d5Z0v8LDDO14oBdpwCsYQHsHv4j+2e7gzkzHRhzLCuMpXlCjgUnHyhf5+oMX+HYut7I1WAHQpCdL02VFVbgRq68kXuvezp1O2lS0OuP0zqs59ut8wdh/VMeoEElDqmsqQEcIqTY8F/ygLI4J3gd2MJpfYZsCIAO0yG0t26yJ+lT2CcFf1+G5K6G7Ge3CklU66U/4plpWX99rn3o8oJ3cgJRqtUjLoKWOs8zt/RXAY6PP8zRK+pbPdpDgjjvGxx8Yj+a/Ss3QDof4C3jc6RHOAUsyKV7ssXurfrfShY6RpiZb2hqpqZrmUH7jKBtlVf8MmOV5ugmfF3iLiVkq6rOxDTV1pHaCpryHetqC48mi9KvovR+Fz7NA0JADtMhaNbYqv/XN6ABaT8N0DW98fkSMe8BiKrgfB33I+m7sziHdYtsjQ9L0l0v069AAcQYwH14/LV+W7+vCTFrC6pKw+gha6h+uypV/3OSuFbQslJnOLI9uOoAJxiNLJwky6eMKdc2fc9J+G22Jp8wBUxq33eimSAS+itAvqljOfH4iI0KOkyKFr7vMwSRVVao1GaklHh7zQDayxE7FiQ7HI/ml7faeUAAkShAH2BDsOLr3aMTS6/oqqUvN0l2Ld9oqREgAuoTlRuVsW7iEbWBMNhsZSJLsAYccn/cBHv1FKHl1QAyLe1irUflwARIEYIMV6C4o8K/bnLwk/oKDSNyNbYPDBO8GeB6euq2+ZecHm121IMOjudHZb2z0vM5BAh/I6BsZUzyyXDfG7N30Fz0Lpz84j8YcL0Wybs1ulYBSBswbXJ7Pzi/rqHrYvTNxZIfo6EXtdlHaz2Mhv7YQVp2vYsxIicCM2ALmbmn6CQ3TeYC0zqfPhYTB5yCeoqZ6IHpkOLg7RETr4wfSd7vYeARLuUE73DN4ZTd7bBlDekJ3und6lsm4BLKM8Fipn+q68L37IAMjiFb5yM9t9hRx+GllfB1IG6GNq2xtLWIZpRn8tz3Jhk4da+WNajvGlP1cRBvcmJcsjiwUzxdGI6hba/lMkPuC58kvph8Xx9FgVZk9zHBbytY++jLXBtZGAOzcx/373UhPsKCjyvYyXODAiwhaEn0uHh4f5LiyQHCentXKC3Ii+3Rvv7AdT2Y1Lb39zWc4uARCxhyGU0M/7aAkiHperhF7gC7d+pzHlAoq7gGOqpHi90LyD52/xoOr3T6hkOiIK1jnAkHZ7/2QLIYBTAW5HEA/3pjnEBEtpn68Q2KY/QGkjsy3cv5voTx+FsOhwv9XKV2TdG1QcGdT8QhQMwxRVAXRZTTACJeI5dfjTNQL+8/wgL/QWuSDdo1jk6lV+c65d8Xbi6J73X6PyDLqG3dlyAse2YTzoOR9HM/ltCRpeMmSjSejEYn+QEEyBtc2kGeGl0onIrGILWmOnVbkW4mgZ4F72hGEDi4uQmTvG5yl6iOijn+ATVdX+jKP39qGkxC4ucx16V6/dJCffz2Pzk7q5HZgGkLwvik5iC1uQ9AN4dVQ+G0mTnkfbrUIO2VXK7LJBXAGILHnC75R+kg7CuFxvWvBmEJ7amIAbr3krXio0TQARrJcr7k1nxwf5ZaTc5IDo87BjjO7bU20ZdLXaj82N7mn7JFvmjnKdfkWJUZYpCWnGtq+u/VNbWlFZDur8n+QApnQDo61VpovP99PwRti7djlh+Z9hp6wMPSIbreGZ+MQ3gDp5DLYDkCwvHsJd7CShUlovYqne75WFuT4NsWMgfJu9+RLptKZT21Zhjpp/zs8LNFkCGgE3zMbWq4PcM0An92DLfjZj2h9LxRKhnD+r0UBaB0KI/9MvDJ3pa4IbKjoSdAgcBKACS6fMc9dNUF3/TL7f3KaSyIfkFF3F8p5ZgOXW1WYIel84ODb1qaS5MbuRROL/y+Aq0ssiJ1E+BcbupyhS1OfnXUNTR/bHHuHcAwBMl4BCwHs8JvQlxWzqSuC0dG/Usmhlu3RUDSHmJej+fE3pLp56pA0SwMm+lI4pHZ3/rzRbGstjfwQWa2yl9Wj7+mpDj6MIRwz+VNewDyADvMJeEUvpucvo15/G69oJHBChDJaf3vdJY8Z4GEOZ+6GHsKM3R3nItz/YuQfUuDu4yOqL0z/57V+DPRkrfqRx1Ve4hyFddXfxyHwSpCXGjf8Ql9MZOFUYCSKZ/ZIQ5VIe1I7DM7o7gzxTQZcyoau/dlRclxSoO7lA6onXZrhZA4qLkGh6FiytHXVF5gc6zfF3vA6s2FF4TIQ3OY2qnBmcBiK34tXs5P5neMbwX12SYnY+2M5An9dldQeldEvV57jxZjIj0In2278b4q0JjxJYYsSlK3/whBl5hEyOIIBfFWon6J8nwrah6rJsVTu3X4PFoum8EXVHZb+MUkFYsZYnX9cl3dwDWOvCFIggdr19ygIt0kFBy6Qgts+tpZrhOBZ8UoKX92qW8FesU8fGzu96cDz8bDudub60ryXGfS0Of7CpIs0rPI+IyVKwSLSXAFXB8HOfPth7ILjvxyL1fHN9JUp54xAREIIhofVrX/V3wKnsgzEAUbNIgcz2758B9812JxNM45YsqtxZlB0jUfzLRXEj+NNX1/+YoqnDSkNzFRbxnu6mlqCdQXXioj1+a3soFnNGp5Vn+vBKLvItmxQdGapnNG5KbfYpz23t67IEQ9O8+hrfSbGzcFXogqxdgzASf/IYTHNZp1FU5tfQSe5pNM7oukdObrEXM/N2uSCdVprKiYF0E5hRm5n+ATSTcxUyN96KZ/kKe3qShbZ2uIjxaUAfg0T569yJB/F+TI0rP9eEcjy+Gt/MYX8TZKG1LZ0kE2NNrJeoXOcXHBiSNsCT5uEvxnspNoigBtAXfovq+DR7l9zr5PGn1x7Kn17anFdomGBYkoxv1ERxFR/R8MMTQXp4fP4glnOUYiWj5BTuB9gb7/YGB3/p3MOzO/nxOcVjlqCswoFGvpBn5X9HHWQtt4Isk0zp2mNCeQpQIuALGUwk36LM4abjuE2MprJ4WjL3RCqUVnZY6V4CY9u/b4Zfap/tu0OUQX8rPD616B1Uk29oWgHu/BP+98mZe/aflocLeDnoltGLIbgLEkv5pI+Vf65fv7XA0q/LFotsWPNy27DsdCDcyU1nl8pkuB7C5vS+rABzDBWjtLpE1WOQPc44uqJwL3rZP/QPuxXBLv5S5WdlfVPTKytq2ba2sY+Nqfw7sHcgulsKaB1Zg966z3zUZ6udOc9DqOZwpmd7Hxe0VavqQwH+7v1YRVQWliV6LlKZ12bAnIndRLxzXjy+03azsLgn6Y6oY+K0ZIB7n5A2F40ZmqyeMhVa8o2OAiNORHzwwSoiuZ48xHSfHEgOSYT0zPk9z+29uhiuF70ouD3HlG9IIwNGl2pAcZAFkFxKOdceQw5s77ZZIgCgNi212aSY2cBZOkxIWVBZqLbfGPyHF5OuqfV9GYkPyYfZ6yits2HMLze7fmdJEUE/uEimhkX3nfRzYIWWKN+p8TBppZTZCP+IKGNWxAtUIKGTtyH9i/Tlc2LYu2tay4AEVvZr6+T0EzUErK58fc2zoOLJSIuBSjBPgGzofRVgA2RW6woV9KOFvcoc9utt2S1SI/HbYNEiPxOpSzE+Nmf6pYxBRLa9cywnOxeLkq9qHgy108ajpRLgGtJ29pkv6Vw75Vwfk2meVnlfGlyr/vT2VJcVk3ogqs4+m73JeL9BYMXhAtakV8Y8j+XktNSQHRaJLNGx3a4AFjRiY9amoLn/ciV5fuRl0WyrrbSimn7MAMsLngeQN7mTheK9LsH+n9EsCaMTvfSE2DKdrGl2PF0LGH5JM/8kVu6ppAODxxbgo/TL6bMOe/CouYM8uqStFEOHP05FYPVDX7l7Ifxgz/UWXHlgJAONMbXAnDv8yO3730OAviKL/DWBMxxnXSAAR+vGYWVg5Yp/Z+1DwwNddAeMqg6cEbHKq5+85ACMOtxoVvhFbsaRL0jAA4vSS7JHkEBuF1W/bTRb2jipHORq4NXxiBMDwBOwlOY4lRR17UJchgAElVbmYZmDLcHvIikdmT2eP+I+A8DP2mLJ1dJICJAB5nRcWplt8fXYDejWMNH0fO/3I9lJX2orvJ/XZvQPaA5uL2LogfJ4yP5M9Te543eyRxEg3bpiPx8bO6fly6NkCPytxtC8GsMxCoSCtkkj7Sb7xOOfpTZDOizlyCkiL/s37cO1IbvTFcf4Ml+AY2c5IP2nVG6g+PDagZe7N2Jwt1s9TpPuJty2tI+WRgGPV48Zli3DigAa1XSGA6GKMFZUfulGo7/3at91opfoOfbW2tbA6zSp15bUcY9AvpPXxt8P1QUuPCIvzBYWPIpE72WP39msUAZjB4vVrocFv9rN6NlJFf1NVLVS6jplcp4qsPBP8H0yFy4BcBzx4zsYzYRGuRIJOaxNJDrhRtP8oJF8B8nN6lupMDoykP0MRkwd22cJyt45TAJG6rFzN5Qlza5hxOh2OZmCkztVK94+kX6kc6MIpEFuxxJXCjYPyrM0Mj+QLk2/5Ubio4xB2yQCX4qhpuf83IFxjKaw+JJpcxQXUS0v54R7wP6Xy3x3febSlPtZp0M+k9eGbw/2BS2aXfq0RZ0DR0mk7WAEYcI7pJl2YfLRHqauq7HIu0Os6LiPSlrqKKvxFmrV50NIobmy4VTL8hrczKosdzsgb0hN70uCJhO+6Ak2W1kEor1lbme0QPJjblocJ+tcY9H00MzwygnfT9KJ6nUu3zb3YupR/wBYhvZDmYNOgtdxH59fEkj7FSddUFhFdXFqUvNUCSB8JDcmpYHwW+bb1mgbjD3N59i4XACWEWNJ7ITiuL9bNGTJd0rr8zhj0PAFip9EiAoCQSoJbdUn6ge6teureyQ6nd5kwWACQ6Y98XXbXYF4zHYAsCC6KOTZ2vGYtb5+cMOQGXTJmYrcW0pPkaldEnWZDoMwmbXu5CDZIhm9xTI5NZ4/c4AEAMUk+wQlOqkyXIgEQ5JvprLBgUMvcW/Cysl4oEVmn+UgCcIKxTvFNXYrRFkB6qbQgeTMRbmJXHrXTvlL1QP9RBaKgRYI+LSV8W1SOv/vF8O7ubnC0g0VliNPy+wBOAaQACIW+WsKke0Ek3KqiF6Otxcrt5+QATjFKoD8Ki9IPqL76uW1ehFpy9O88Cp7StuMVAB4NxFYs5yRcOrgL2JcV6vMnEOlqFDucY6H8hPBYemOILd/QpUh2cpjyx8iXGzzAoJZZiREbJMdiZHJFENS7mfm/Ul3LisHrGqCAjve3AIBQJFLqy9QVOVyPQtvz1P55VYCU9EkuxCHx3ic5PN4vEbdRVUWZA+B2x2wpuS/pvKFdRw/5dyApqAXAp0IphkG9UYxSFrhxYxJenNQfGxARb5BM7te2xX3bMjybC+wGpZvtZ4YbwqI0JdE5kIoMPsMRyXuxEAsBNO7w+1O3LxEekU36u4o9RshB79qZvaYHLJVVyG4Om5PJ3ul4kQ5BLQMxUYa8agLw6qk2x/oMoO8Oeb9tsryzzcNN3vtlf1tTWvGGd6CEAX8RU+FoCBbrXdKCPyGW7w0zQKAs5HmfLR8TVQ+kRH8umzvPOedyKvZ2moH1Q6YCHp1fLlsSgWoVtEOZy0Eg3u3lo+NYXI6XYcxIszM9EGOMMcYYY4wxxhhjjDHGGGOMMcYYY4wxxhhjjDHGGGOMMcYYY4wxxhhjjDHGGGOMMcYYY4wxxhhjjDHGGGOMMcYYY4wx/cR2lBtBVq5cOVUEp4HpQFVlVV0OiT9ft27dkgMOOCDryTGbmpr2BvMpChwMhSfCcgm4p7a2emFPz3P58uX7gvk0qam5Yk+ilt5c89IVS0fXoPYLqvGn06dPf6Ly5ytWrPg04J6vrZ36wM4e84XGxhnFpHBWzDMBAIGWiMiRwrNjjoLltTXVX+nWNTc2fpyBjdOmTbu7p9fa1LRub3A2F8CBqvAQXRYZd+8xderinh5zWXPzgYnSKSLh2tra2i0df/bkk01VU6bSlxzR96urq//e3WOvWKGjya38KCnqiShR1bUi8dfM/JuamprN9sQOf2y3YGRYu3btnjHKfeToKI1hKUQfIuhYIv73SZMm7dfDiv6DIH6QiY4nkX+QyuMQTHWe7mhsWnnTU089lfbkuMr8WgJ9buz69cXeXvc+VfsUyfFnvPf7b7eFRPx+JanrzjFTolYiXQOmNSCsJtDHAHqTElaBaDVI13W38eWIT1aiY3t6nSuam/+FOHuQiOdo1GdJ8ThIpyXMdzY2NX2jp99FCrx23PhxlxH7qyp/Vl2NKij+TUT27EHDowrUdAeBzlDFMzHq7wTaAuIrheh4e2JHBm+3YGTY0tp6NhG1PPzggyfNnTs3dmiBT6qunrahBxXA20Rxa1Q5b+rkqT8gIm3/2YsvrjzYJXrPhEmTSgC+0O1Wi3MRUVpUVfvg0hWqrQqNr/DzEoDQnQPW1NQ8BeDi9v9vbGp+BxPfM3XqlJt6sX98ptC8R8FjxYrjIfqdPMq5e+xR/cPOP1v1VnZ8z+7jx28C8OXuHjsE6Pr169cDclrzqlV/njplym3bzlkV5R6idPe4MeKdxHxADPmh06dPf6n939esWTN2Yj4x2hNrPRAztEwEaH3H4AEAtbW1a4go615lp4mCLgfh+9Nram7vGDwAYI89qv8QVT8F0TOfa2zcf6Tf2LZ0YDIYnz1f1YPcFQq9ZY89pv2w8ue1tVMeF8KnmdxnVq5c+bputyA9nMT4nIpcGEO8YcWKFbP74ryJaHcQWmpra9d3/PdJkyZtoBqy9JUFEDOUJM79J4AZzatW3d7Y2PiO5ubm6p4e67nnmqap6L6ketsr/c70qVMfAtFzBeeOtrvff16/Zs3riLCPZ/7vV/qdaVOmzAf05RB0Tg8r+7S2tvZ7Cv0u2P3X6tWrp/X+zNP7CXDNzSvvbWpaNbexsXEv+zZhKawBbfk9jMnRJ8dhZAxXYBH9Z1ofFvXH4aurqxcua2o6yYPPJXZfFxHf2LzyLxD6zrRpU37VrUc/lQKxa9FCcdMOKp3Y2Ni0RkWrh/id1+FcbFwI4xREIYTGHXwXeVNT80sK1PbkMwSg+fPn+9qamkubmpvfnId4u6qevH79+rilpbVH511bO2FZ07p1J1Apv4AIl4bIuzWvXLlMgNufefrpH82ZMyf0x/3KFvo6ZnottPtptyH5/Zfy+2gOXrYA0pPC4JOpHjhbR0BFQA4ewL0AFvXXZ+xZU/MogI++8MIL4+H9AQXQyXD0o+VNTWdPr6n58c4faVSLaDZas83jACzb3m8sXbo0AWEKKTUN5n1dp6pFQoS+YvkYpUrDtjJxzq0NURTAngBe2t7vPPvsswUFTRSSZT39nMmTJzMRZatWrfpEiPJwY2PzVYVCckVvnrua8eOfB3CurtDRjcnq/TTqMUT6tTfst9/rAVzaTzmVOeTwTg0IwLAfIauoKiwGShZAeqJQl/8JwBHWUeyevfbaax2ARwA80tjcnDLoXwHsdABpbp7QXDN95R9Z/WcBnLn9Fmbt8aLY0zv67WBe62MPPLCx/ogjV6nq9MqfrV69ekyehzcy6Jbh+l1Onjz5n83NK//C7D4O4Int/U7V2LEnqMruDpjf28+bMmVKU1NT06lgui/LYrOoBMe9G+1PtbQFwOMAHn+xsXElE1+lqlcSUamv71c6K1wF4CqrBWDvQMzOa2xsPGXlypUHd2nCKGoBfb47x5oxg3LEeJkqTlnR1HSuqqYV803qRXEriG/uyfyA9tTSuHHjWnt73XPnzo2kuJdBZy1bs6ZTCieP8dMgEtXwyLBthhJFcXwJiE5tbG4+a+nSpZ1e5i9rbDwKiltA9PWamprn++Iza2pqlhDoApBekSTJRBHp9qipFatWHdHU1HR0lwqHXC1UXwJgI7Fg70DM0LF/FL2psanpYQI/IRCG4Cgm2huqp6DbOezahcuXN308LSTfWLlq9UdWNDY/rJCNDD5UlQ4lpttrqqdc3qMzDYHY+4lNTSuvXd7Y2MLM7XMlfJ7Hh6ZPr/lF99I8dKMIvSWNOr+xqeleEK0BMMs7d5DEeM60DsNIe1iJF3r7rKhqSkw9GslVO2XKI83Nqz/pPN84rXaPjzU2Nz8oIi0EPsw5d0iUcNv/u+W7X+vhtTmIFrsGkeofrFjRdODY8WPPX7f2pW43NJ3IJPbJDSuamp8BYQEJZUo4mKBHidA5RBTskbUAYoaIadOmXbl81apfUowngHR/B1Yh/Y13fMfkydWNPTnm9Ok1v1y5cuVSiXoyO5oB5WoVPBZCdtn06dOf7HG3l/lZBq4KpAUHdmibDsKO2HuiHgwg2PTcc899qFisOpmIjoZi36jyaBbCBdOnT3+m1zdX5WZR/UOvuvrs7ggaejx8derUyT9//vlVjxWL/C5ROZSICqRYkmfxS3vsUfNH9Pwdy5+D5N94+umnt9MjkC+/vO7lZiJ6ofvnO/WepqamJxk4CcoHgrQAxd+R+mum10x62p5YY4wxxhhjjDHGGGOMMcYYY4wxxhhjjDHGGGOMMcYYY4wxxhhjjDHGGGOMMcYYY4wxxhhjjDHGGGOMMcYYY4wxxhhjjDHGGGOMMcYYY4wxxhhjjDHGGGOMMcYYY4wxxhhjjDHGGGOMMcaYPvd/8ml7aCKdZhgAAAAASUVORK5CYII=" alt="Srasta Solutions" />
+  <span class="divider"></span>
+  <span class="crumb"><small>Grade 7 · Project 1</small>How a Camera Sees</span>
+  <span class="spacer"></span>
+  <a class="back" href="../../index.html?grade=7">← All activities</a>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <span class="eyebrow">Data representation · CBSE CT Ch 3 A Peek Beyond the Point · AI Ch 1 Computer Vision</span>
+    <h1>What does a camera really see?</h1>
+    <p class="lede">Only numbers. Go step by step: bulbs, then black-and-white pixels, then shades of grey, then your own webcam.</p>
+  </section>
+
+  <nav class="stepbar" aria-label="Steps" id="stepbar">
+    <button class="stepbtn" data-step="0"><span class="n">1</span>Binary bulbs</button>
+    <button class="stepbtn" data-step="1"><span class="n">2</span>Pixel art</button>
+    <button class="stepbtn" data-step="2"><span class="n">3</span>Shades of grey</button>
+    <button class="stepbtn" data-step="3"><span class="n">4</span>Your webcam as numbers</button>
+  </nav>
+
+  <div class="layout">
+    <div>
+      <!-- ============ STEP 1 · BINARY BULBS ============ -->
+      <section class="card stage step" id="step0" aria-labelledby="h0">
+        <div class="step-head">
+          <span class="label">Step 1 of 4</span>
+          <h2 id="h0">Binary bulbs</h2>
+          <p>Tap a bulb to turn it ON (1) or OFF (0). Add up the numbers on the ON bulbs.</p>
+        </div>
+        <ul class="tasks" id="tasks0"></ul>
+        <div class="bulbs" id="bulbs"></div>
+        <div class="sumline" id="sumline"></div>
+        <div class="total"><span class="big num" id="total">0</span><span class="bin" id="totalBin">00000</span></div>
+        <div class="row" style="justify-content:center">
+          <label class="agebox" for="age">My age is <input class="numin" id="age" type="number" min="1" max="31" inputmode="numeric" /></label>
+          <button class="btn small" id="bulbsOff">All bulbs off</button>
+        </div>
+        <div class="msg" id="msg0" style="margin-top:12px">Start with 13. Which bulbs add up to 13?</div>
+        <details class="bonus">
+          <summary>Bonus: which letter is 10101?</summary>
+          <div class="quiz">
+            <p>In the handbook, each letter gets a number: A = 1, B = 2, C = 3 … Which letter is <b class="num">10101</b>?</p>
+            <div class="opts" id="quizOpts">
+              <button class="btn" data-a="P">P</button><button class="btn" data-a="S">S</button>
+              <button class="btn" data-a="T">T</button><button class="btn" data-a="U">U</button>
+            </div>
+            <div class="hint" id="quizWhy">Tip: set the bulbs to 1 0 1 0 1 and read the total.</div>
+          </div>
+        </details>
+        <div class="step-foot"><span class="hint" id="left0"></span><button class="btn primary big" data-next="1" disabled>Next step →</button></div>
+      </section>
+
+      <!-- ============ STEP 2 · PIXEL ART ============ -->
+      <section class="card stage step" id="step1" aria-labelledby="h1">
+        <div class="step-head">
+          <span class="label">Step 2 of 4</span>
+          <h2 id="h1">Pixel art</h2>
+          <p>Each square is a pixel. Black = 1, white = 0. So every row of 8 pixels is one number.</p>
+        </div>
+        <ul class="tasks" id="tasks1"></ul>
+        <div class="pixarea">
+          <div class="pgrid" id="pgrid" aria-label="8 by 8 pixel grid"></div>
+          <div id="pxSide" style="display:grid;gap:10px"></div>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="btn small" id="pxClear">Clear the grid</button><span class="hint">Click or drag to colour. Arrow keys + Enter also work.</span></div>
+        <div class="msg" id="msg1" style="margin-top:12px"></div>
+        <details class="bonus" id="bonus1">
+          <summary>Bonus: decode one more picture</summary>
+          <div><p>Same rules, new numbers: <b class="num">60, 66, 165, 129, 165, 153, 66, 60</b>.</p><button class="btn small blue" id="bonusPx">Try the bonus picture</button></div>
+        </details>
+        <div class="step-foot"><span class="hint" id="left1"></span><button class="btn primary big" data-next="2" disabled>Next step →</button></div>
+      </section>
+
+      <!-- ============ STEP 3 · SHADES OF GREY ============ -->
+      <section class="card stage step" id="step2" aria-labelledby="h2">
+        <div class="step-head">
+          <span class="label">Step 3 of 4</span>
+          <h2 id="h2">Shades of grey</h2>
+          <p>Real photos are not just black and white. Each pixel is a number from <b>0 (black)</b> to <b>255 (white)</b>.</p>
+        </div>
+        <ul class="tasks" id="tasks2"></ul>
+        <div class="pixarea">
+          <div>
+            <div class="label" style="margin-bottom:6px">Paint this face</div>
+            <div class="pgrid" id="ggrid" aria-label="6 by 6 grey picture"></div>
+            <div class="hint" id="gcount" style="margin-top:6px"></div>
+          </div>
+          <div class="brush">
+            <div><div class="label" style="margin-bottom:6px">Numbers to copy</div><div class="numgrid" id="numgrid"></div></div>
+            <div><div class="label" style="margin-bottom:6px">Pick a grey</div><div class="swatches" id="swatches"></div></div>
+            <div class="preview"><div class="sq" id="prevSq"></div><div><div class="v num" id="prevV">0</div><div class="hint">your brush</div></div></div>
+            <input type="range" id="slider" min="0" max="255" value="0" aria-label="Grey number from 0 to 255" />
+            <div><div class="label" style="margin-bottom:6px">The same number with 8 bulbs</div><div class="bulbs8" id="bulbs8"></div></div>
+          </div>
+        </div>
+        <div class="quiz" style="margin-top:14px">
+          <p style="margin:0;font-weight:600">Question: in the face, what number is the <b>darkest</b> pixel?</p>
+          <div class="opts" id="darkOpts"></div>
+        </div>
+        <div class="msg" id="msg2" style="margin-top:10px">Click a grey, then click or drag on the face grid.</div>
+        <details class="bonus">
+          <summary>Bonus: what about colour?</summary>
+          <div class="rgbnote">
+            <div class="sq" style="background:rgb(255,153,51)"></div>
+            <p style="margin:0">A colour pixel stores <b>three</b> numbers: how much <b>R</b>ed, <b>G</b>reen and <b>B</b>lue. This saffron is <span class="num">R 255 · G 153 · B 51</span>. Turned into grey it becomes <b class="num" id="saffronGrey"></b>.</p>
+          </div>
+        </details>
+        <div class="step-foot"><span class="hint" id="left2"></span><button class="btn primary big" data-next="3" disabled>Next step →</button></div>
+      </section>
+
+      <!-- ============ STEP 4 · WEBCAM ============ -->
+      <section class="card stage step" id="step3" aria-labelledby="h3">
+        <div class="step-head">
+          <span class="label">Step 4 of 4</span>
+          <h2 id="h3">Your webcam as numbers</h2>
+          <p>Snap a photo. The computer shrinks it to 16 × 16 grey pixels. Each pixel is one number.</p>
+        </div>
+        <ul class="tasks" id="tasks3"></ul>
+        <div class="camtop">
+          <div class="camview" id="camview">
+            <video id="video" autoplay playsinline muted hidden></video>
+            <canvas id="sample" width="240" height="240" hidden></canvas>
+            <span class="tagline" id="camTag">camera off</span>
+          </div>
+          <div class="camctl">
+            <div class="row">
+              <button class="btn blue" id="camBtn">Turn on camera</button>
+              <button class="btn primary big" id="snapBtn">Snap</button>
+              <button class="btn" id="poseBtn" hidden>Change hand</button>
+            </div>
+            <label class="tog"><input type="checkbox" id="showNums" /> Show each pixel's number</label>
+            <div class="pxinfo" id="pxinfo">Click a pixel to see its number.</div>
+          </div>
+        </div>
+        <div class="bigpx" id="bigpx" aria-label="Snapped picture, 16 by 16 grey pixels"></div>
+        <div class="msg" id="msg3" style="margin-top:12px">Turn on the camera (video only, no microphone), then press Snap.</div>
+        <div class="bigidea">
+          <b>Big idea:</b> Teachable Machine also sees only numbers like these: <b>224 × 224 × 3</b> of them for every picture (that is 150,528 numbers). In Project 2 you'll train it on your hand shapes.
+        </div>
+        <div class="step-foot"><span class="hint" id="left3"></span><span class="msg good" id="allDone" hidden>✓ All 4 steps done! Open the Big idea box below for the discussion.</span></div>
+      </section>
+    </div>
+
+    <aside class="side">
+      <div class="panel">
+        <h3>Our progress</h3>
+        <ul class="prog" id="prog"></ul>
+      </div>
+      <div class="panel">
+        <h3>Our log</h3>
+        <div class="log-wrap">
+          <table class="log"><thead><tr><th>Step</th><th>What we did</th></tr></thead><tbody id="logBody"><tr><td colspan="2" style="color:var(--muted)">Your work shows up here.</td></tr></tbody></table>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="learn-row">
+    <details class="learn">
+      <summary>Big idea: a picture is just numbers (open in the discussion)</summary>
+      <div>
+        <ul>
+          <li><b>Bulbs are bits.</b> Each bulb is ON (1) or OFF (0). Five bulbs worth 16, 8, 4, 2, 1 can make every number from 0 to 31.</li>
+          <li><b>A pixel is one tiny square.</b> In black and white, a pixel is just 1 or 0, so each row of pixels is a binary number.</li>
+          <li><b>Grey needs more bulbs.</b> A grey pixel is a number from 0 (black) to 255 (white). 255 = 128 + 64 + 32 + 16 + 8 + 4 + 2 + 1, so one pixel needs 8 bulbs (8 bits, called a byte).</li>
+          <li><b>Colour is three numbers.</b> Red, green and blue, each from 0 to 255.</li>
+          <li><b>Computer vision is the "eyes" of AI</b> (AI Ch 1). Its first step is <b>image acquisition</b>: a camera turns light into numbers. The AI never sees your face or your hand, only the numbers.</li>
+        </ul>
+        <p>Next project: you will train Teachable Machine to read your hand shapes and play Rock, Paper, Scissors.</p>
+      </div>
+    </details>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  // ===== LOGIC-START (pure functions, tested with node) =====
+  const PLACE5 = [16, 8, 4, 2, 1];
+  const PLACE8 = [128, 64, 32, 16, 8, 4, 2, 1];
+  // bits: array of 0/1, left = biggest place value
+  const bitsTotal = bits => bits.reduce((a, b) => a * 2 + b, 0);
+  const toBits = (n, w) => Array.from({ length: w }, (_, i) => (n >> (w - 1 - i)) & 1);
+  const bitStr = (n, w) => toBits(n, w).join("");
+  const sumText = (bits, places) => {
+    const on = places.filter((p, i) => bits[i]);
+    return on.length ? on.join(" + ") + " = " + on.reduce((a, b) => a + b, 0) : "all bulbs off = 0";
+  };
+  const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const letterOf = n => (n >= 1 && n <= 26 ? LETTERS[n - 1] : null);
+  // Pixel rows: black = 1, white = 0
+  const rowNum = row => bitsTotal(row);
+  const numRow = (n, w) => toBits(n, w);
+  const decodeRows = (nums, w) => nums.map(n => numRow(n, w));
+  const encodeGrid = grid => grid.map(rowNum);
+  const PICS = {
+    heart: { name: "the heart", rows: [102, 255, 255, 255, 126, 60, 24, 0] },
+    smiley: { name: "a smiley face", rows: [60, 66, 165, 129, 165, 153, 66, 60] }
+  };
+  // Grey
+  const grey = (r, g, b) => Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+  const GREYS = [0, 100, 180, 255];
+  const FACE = [
+    [255, 180, 180, 180, 180, 255],
+    [180,   0, 180, 180,   0, 180],
+    [180, 180, 180, 180, 180, 180],
+    [180, 100, 180, 180, 100, 180],
+    [180, 180, 100, 100, 180, 180],
+    [255, 180, 180, 180, 180, 255]
+  ];
+  const faceRight = g => g.reduce((a, row, r) => a + row.filter((v, c) => v === FACE[r][c]).length, 0);
+  // Shrink an RGBA image (size s × s) to n × n by averaging blocks, then to grey numbers.
+  function shrinkToGrey(data, s, n) {
+    const k = s / n, out = [];
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      let R = 0, G = 0, B = 0, cnt = 0;
+      for (let yy = Math.floor(y * k); yy < Math.floor((y + 1) * k); yy++)
+        for (let xx = Math.floor(x * k); xx < Math.floor((x + 1) * k); xx++) {
+          const i = (yy * s + xx) * 4; R += data[i]; G += data[i + 1]; B += data[i + 2]; cnt++;
+        }
+      out.push(grey(R / cnt, G / cnt, B / cnt));
+    }
+    return out;
+  }
+  const minMax = arr => ({ min: Math.min(...arr), max: Math.max(...arr) });
+  const changedCount = (a, b, by) => a.reduce((t, v, i) => t + (Math.abs(v - b[i]) > by ? 1 : 0), 0);
+  // ===== LOGIC-END =====
+
+  const $ = id => document.getElementById(id);
+
+  // ---------- Steps, tasks, progress, log ----------
+  const TASKS = [
+    [{ id: "t13", text: "Make 13" }, { id: "t21", text: "Make 21" }, { id: "tage", text: "Make your age" }],
+    [{ id: "heart", text: "Decode the picture from its row numbers" }, { id: "mine", text: "Draw your own initial" }],
+    [{ id: "face", text: "Paint the face with the grey numbers" }, { id: "dark", text: "Answer: what number is the darkest pixel?" }, { id: "b255", text: "Use the 8 bulbs to make 255 (white)" }],
+    [{ id: "snap", text: "Snap a photo" }, { id: "find", text: "Find the darkest and the brightest pixel" }, { id: "again", text: "Move your hand and snap again" }]
+  ];
+  const STEP_NAMES = ["Binary bulbs", "Pixel art", "Shades of grey", "Webcam"];
+  const done = {};
+  let current = 0;
+  const logRows = [];
+  function log(step, text) {
+    logRows.unshift([step + 1, text]);
+    if (logRows.length > 10) logRows.pop();
+    $("logBody").innerHTML = logRows.map(r => `<tr><td class="num">${r[0]}</td><td>${r[1]}</td></tr>`).join("");
+  }
+  function stepDone(s) { return TASKS[s].every(t => done[t.id]); }
+  function complete(id, logText) {
+    if (done[id]) return;
+    done[id] = true;
+    const s = TASKS.findIndex(ts => ts.some(t => t.id === id));
+    if (logText) log(s, logText);
+    renderTasks();
+  }
+  function renderTasks() {
+    TASKS.forEach((ts, s) => {
+      const firstOpen = ts.findIndex(t => !done[t.id]);
+      $("tasks" + s).innerHTML = ts.map((t, i) => {
+        const cls = done[t.id] ? "done" : i === firstOpen ? "now" : "";
+        const inner = s === 1 ? `<button class="tlink" data-task="${t.id}">${t.text}</button>` : `<span>${t.text}</span>`;
+        return `<li class="${cls}"><span class="box">${done[t.id] ? "✓" : ""}</span>${inner}</li>`;
+      }).join("");
+      const left = ts.filter(t => !done[t.id]).length;
+      $("left" + s).textContent = left ? `${left} task${left > 1 ? "s" : ""} to go` : "✓ Step done";
+      const nb = document.querySelector(`#step${s} [data-next]`);
+      if (nb) nb.disabled = !!left;
+    });
+    document.querySelectorAll(".stepbtn").forEach(b => b.classList.toggle("done", stepDone(Number(b.dataset.step))));
+    $("prog").innerHTML = TASKS.map((ts, s) => {
+      const n = ts.filter(t => done[t.id]).length;
+      return `<li class="${n === ts.length ? "done" : ""}"><span>${s + 1} · ${STEP_NAMES[s]}</span><span class="c">${n === ts.length ? "✓" : n + "/" + ts.length}</span></li>`;
+    }).join("");
+    $("allDone").hidden = ![0, 1, 2, 3].every(stepDone);
+  }
+  function go(s) {
+    if (current === 3 && s !== 3) stopCamera();
+    current = s;
+    document.querySelectorAll(".step").forEach((el, i) => el.classList.toggle("active", i === s));
+    document.querySelectorAll(".stepbtn").forEach(b => b.setAttribute("aria-current", Number(b.dataset.step) === s ? "step" : "false"));
+    if (s === 3) enterWebcam();
+  }
+  $("stepbar").addEventListener("click", e => { const b = e.target.closest(".stepbtn"); if (b) go(Number(b.dataset.step)); });
+  document.querySelectorAll("[data-next]").forEach(b => b.addEventListener("click", () => {
+    go(Number(b.dataset.next));
+    $("stepbar").scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
+  const setMsg = (s, cls, html) => { const m = $("msg" + s); m.className = "msg " + cls; m.innerHTML = html; };
+
+  // ---------- Step 1 · bulbs ----------
+  const b5 = [0, 0, 0, 0, 0];
+  $("bulbs").innerHTML = PLACE5.map((p, i) => `<button class="bulb" data-i="${i}" aria-pressed="false" aria-label="Bulb worth ${p}"><span class="glass"></span><span class="cap"></span><span class="pv">${p}</span><span class="bit">0</span></button>`).join("");
+  function renderBulbs() {
+    document.querySelectorAll("#bulbs .bulb").forEach((el, i) => {
+      el.setAttribute("aria-pressed", String(!!b5[i]));
+      el.querySelector(".bit").textContent = b5[i];
+    });
+    const t = bitsTotal(b5);
+    $("total").textContent = t;
+    $("totalBin").textContent = b5.join("");
+    $("sumline").textContent = sumText(b5, PLACE5);
+    checkBulbs(t);
+  }
+  function checkBulbs(t) {
+    const bin = b5.join("");
+    const age = Number($("age").value);
+    let hit = null;
+    if (t === 13 && !done.t13) { complete("t13", "Made 13 = " + bin); hit = "✓ 13 = 8 + 4 + 1 = <b>01101</b>."; }
+    if (t === 21 && !done.t21) { complete("t21", "Made 21 = " + bin); hit = "✓ 21 = 16 + 4 + 1 = <b>10101</b>."; }
+    if (age >= 1 && age <= 31 && t === age && !done.tage) { complete("tage", "Made my age " + age + " = " + bin); hit = `✓ Your age ${age} = <b>${bin}</b>.`; }
+    if (hit) {
+      const nextTask = !done.t13 ? "Now make 13." : !done.t21 ? "Now make 21." : !done.tage ? "Now type your age in the box and make it." : "Step 1 done! Press <b>Next step</b>.";
+      setMsg(0, "good", hit + " " + nextTask);
+    }
+    else if (stepDone(0)) setMsg(0, "info", `${t} = ${bin}. You can try any number up to 31 (all bulbs on).`);
+    else if (!done.t13) setMsg(0, "", `Total ${t}. Make <b>13</b>.`);
+    else if (!done.t21) setMsg(0, "", `Total ${t}. Make <b>21</b>.`);
+    else setMsg(0, "", age ? (age > 31 ? "5 bulbs can only make up to 31. Ask your teacher for a number to use instead." : `Total ${t}. Make <b>${age}</b>.`) : `Total ${t}. Type your age in the box, then make it.`);
+  }
+  $("bulbs").addEventListener("click", e => { const b = e.target.closest(".bulb"); if (!b) return; const i = Number(b.dataset.i); b5[i] = 1 - b5[i]; renderBulbs(); });
+  $("bulbsOff").onclick = () => { b5.fill(0); renderBulbs(); };
+  $("age").addEventListener("input", () => checkBulbs(bitsTotal(b5)));
+  $("quizOpts").addEventListener("click", e => {
+    const b = e.target.closest("[data-a]"); if (!b) return;
+    const a = b.dataset.a;
+    $("quizOpts").querySelectorAll(".btn").forEach(x => x.classList.remove("right", "wrong"));
+    if (a === "U") {
+      b.classList.add("right");
+      $("quizWhy").innerHTML = "✓ <b>U</b>. 10101 = 16 + 4 + 1 = 21, and U is the 21st letter. Careful: the handbook's answer key says T, but T is the 20th letter (10100). Even books make mistakes, so always check!";
+      log(0, "Bonus: 10101 = U");
+    } else {
+      b.classList.add("wrong");
+      const n = LETTERS.indexOf(a) + 1;
+      $("quizWhy").innerHTML = `Not quite. ${a} is letter number ${n} = ${bitStr(n, 5)}. What number is 10101?`;
+    }
+  });
+
+  // ---------- Step 2 · pixel art ----------
+  const W = 8;
+  const blank = (w, v) => Array.from({ length: w }, () => Array(w).fill(v));
+  const px = { mode: "heart", grid: blank(W, 0), painting: false, paintVal: 1 };
+  (function buildPx() {
+    let h = "";
+    PLACE8.forEach(p => { h += `<div class="ph">${p}</div>`; });
+    h += `<div class="ph" style="text-align:left;padding-left:12px">binary = number</div>`;
+    for (let r = 0; r < W; r++) {
+      for (let c = 0; c < W; c++) h += `<button class="cell" data-r="${r}" data-c="${c}" aria-label="Row ${r + 1}, column ${c + 1}" tabindex="${r || c ? -1 : 0}"></button>`;
+      h += `<div class="rd" id="rd${r}"><span class="bn"></span><span>=</span><span class="dn"></span><span class="st"></span></div>`;
+    }
+    $("pgrid").style.gridTemplateColumns = `repeat(${W}, auto) auto`;
+    $("pgrid").innerHTML = h;
+  })();
+  function pxMode(m) {
+    px.mode = m; px.grid = blank(W, 0);
+    if (m === "mine") setMsg(1, "", "Draw the first letter of your name. Watch the numbers change. Then press <b>This is my initial</b>.");
+    else setMsg(1, "", `Colour the squares so each row has the number on the right. A row gets a ✓ when it is right.`);
+    pxRender();
+  }
+  function pxRender() {
+    const nums = encodeGrid(px.grid);
+    const target = px.mode === "heart" ? PICS.heart : px.mode === "bonus" ? PICS.smiley : null;
+    document.querySelectorAll("#pgrid .cell").forEach(el => {
+      const on = px.grid[el.dataset.r][el.dataset.c] === 1;
+      el.classList.toggle("on", on); el.setAttribute("aria-pressed", String(on));
+    });
+    nums.forEach((n, r) => {
+      const rd = $("rd" + r);
+      rd.querySelector(".bn").textContent = px.grid[r].join("");
+      rd.querySelector(".dn").textContent = n;
+      rd.querySelector(".st").innerHTML = target && n === target.rows[r] ? '<span class="ok">✓</span>' : "";
+    });
+    if (target) {
+      $("pxSide").innerHTML = `<div class="label">${px.mode === "bonus" ? "Bonus picture" : "Picture to decode"}</div><div class="target">${target.rows.map((n, r) => `<div class="${nums[r] === n ? "match" : ""}"><span>Row ${r + 1}</span><span>${n}</span></div>`).join("")}</div>`;
+      if (nums.every((n, r) => n === target.rows[r])) {
+        if (px.mode === "heart") { complete("heart", "Decoded the heart"); setMsg(1, "good", `✓ It's <b>a heart</b>! The computer stored it only as 8 numbers. <button class="btn primary small" id="toMine" type="button">Now draw your initial →</button>`); $("toMine").onclick = () => pxMode("mine"); }
+        else { setMsg(1, "good", "✓ It's <b>a smiley face</b>!"); if (!px.bonusLogged) { px.bonusLogged = true; log(1, "Bonus: decoded the smiley"); } }
+      }
+    } else {
+      const black = px.grid.flat().filter(Boolean).length;
+      $("pxSide").innerHTML = `<div class="label">Your picture as numbers</div><div class="codebox">${nums.join(", ")}</div><button class="btn primary" id="mineBtn" ${black < 4 ? "disabled" : ""}>This is my initial</button><span class="hint">Read the numbers to your partner. Can they draw it?</span>`;
+      $("mineBtn").onclick = () => { complete("mine", "My initial = " + nums.join(", ")); setMsg(1, "good", `✓ Saved! Your initial is the numbers <b>${nums.join(", ")}</b>. Step 2 done. Press <b>Next step</b>.`); };
+    }
+  }
+  function paintAt(el) {
+    if (!el || !el.classList || !el.classList.contains("cell") || !el.closest("#pgrid")) return;
+    const r = Number(el.dataset.r), c = Number(el.dataset.c);
+    if (px.grid[r][c] === px.paintVal) return;
+    px.grid[r][c] = px.paintVal; pxRender();
+  }
+  $("pgrid").addEventListener("pointerdown", e => {
+    const el = e.target.closest(".cell"); if (!el) return;
+    e.preventDefault();
+    if (px.mode === "heart" && done.heart) pxMode("mine"); // heart is finished: any new drawing is the initial
+    px.painting = true;
+    px.paintVal = 1 - px.grid[el.dataset.r][el.dataset.c];
+    paintAt(el);
+  });
+  gridKeys($("pgrid"), W, el => { if (px.mode === "heart" && done.heart) pxMode("mine"); px.paintVal = 1 - px.grid[el.dataset.r][el.dataset.c]; paintAt(el); });
+  $("tasks1").addEventListener("click", e => { const b = e.target.closest("[data-task]"); if (b) pxMode(b.dataset.task); });
+  $("bonusPx").onclick = () => pxMode("bonus");
+  $("pxClear").onclick = () => { if (px.mode === "heart" && done.heart) { pxMode("mine"); return; } px.grid = blank(W, 0); pxRender(); };
+
+  // ---------- Step 3 · grey ----------
+  const G = 6;
+  const gs = { grid: blank(G, 255), brush: 0, painting: false, bulbsUsed: false };
+  (function buildGrey() {
+    let h = "";
+    for (let r = 0; r < G; r++) for (let c = 0; c < G; c++) h += `<button class="cell gcell" data-r="${r}" data-c="${c}" aria-label="Row ${r + 1}, column ${c + 1}" tabindex="${r || c ? -1 : 0}"></button>`;
+    $("ggrid").style.gridTemplateColumns = `repeat(${G}, auto)`;
+    $("ggrid").innerHTML = h;
+    $("swatches").innerHTML = GREYS.map(v => `<button class="swatch" data-v="${v}" aria-pressed="false" style="background:rgb(${v},${v},${v});color:${v < 128 ? "#fff" : "#141413"}">${v}</button>`).join("");
+    $("bulbs8").innerHTML = PLACE8.map((p, i) => `<button class="b8" data-i="${i}" aria-pressed="false" aria-label="Bulb worth ${p}"><i></i>${p}</button>`).join("");
+    $("darkOpts").innerHTML = GREYS.map(v => `<button class="btn" data-v="${v}">${v}</button>`).join("");
+    $("saffronGrey").textContent = grey(255, 153, 51);
+  })();
+  const greyCss = v => `rgb(${v},${v},${v})`;
+  function renderBrush() {
+    const v = gs.brush;
+    $("prevSq").style.background = greyCss(v);
+    $("prevV").textContent = v;
+    $("slider").value = v;
+    const bits = toBits(v, 8);
+    document.querySelectorAll("#bulbs8 .b8").forEach((el, i) => el.setAttribute("aria-pressed", String(!!bits[i])));
+    document.querySelectorAll("#swatches .swatch").forEach(el => el.setAttribute("aria-pressed", String(Number(el.dataset.v) === v)));
+  }
+  function renderGrey() {
+    document.querySelectorAll("#ggrid .cell").forEach(el => {
+      const v = gs.grid[el.dataset.r][el.dataset.c];
+      el.style.background = greyCss(v); el.style.color = v < 128 ? "#fff" : "#141413";
+      el.textContent = v;
+    });
+    $("numgrid").innerHTML = FACE.map((row, r) => row.map((v, c) => `<span class="${gs.grid[r][c] === v ? "match" : ""}">${v}</span>`).join("")).join("");
+    const right = faceRight(gs.grid);
+    $("gcount").textContent = `${right} of 36 squares match`;
+    if (right === 36 && !done.face) { complete("face", "Painted the face with 0, 100, 180, 255"); setMsg(2, "good", "✓ The face is done. It is just 36 numbers!"); }
+  }
+  function setBrush(v, viaBulbs) {
+    gs.brush = Math.max(0, Math.min(255, v)); renderBrush();
+    if (viaBulbs && gs.brush === 255 && !done.b255) {
+      complete("b255", "255 = all 8 bulbs on (11111111)");
+      setMsg(2, "good", "✓ 128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 = <b>255</b>. White needs all <b>8</b> bulbs. That is why grey goes from 0 to 255: one pixel = 8 bulbs (8 bits).");
+    }
+  }
+  $("swatches").addEventListener("click", e => { const b = e.target.closest(".swatch"); if (b) setBrush(Number(b.dataset.v)); });
+  $("slider").addEventListener("input", e => setBrush(Number(e.target.value)));
+  $("bulbs8").addEventListener("click", e => {
+    const b = e.target.closest(".b8"); if (!b) return;
+    const bits = toBits(gs.brush, 8); const i = Number(b.dataset.i); bits[i] = 1 - bits[i];
+    setBrush(bitsTotal(bits), true);
+  });
+  function greyPaint(el) {
+    if (!el || !el.classList || !el.classList.contains("cell") || !el.closest("#ggrid")) return;
+    const r = Number(el.dataset.r), c = Number(el.dataset.c);
+    if (gs.grid[r][c] === gs.brush) return;
+    gs.grid[r][c] = gs.brush; renderGrey();
+  }
+  $("ggrid").addEventListener("pointerdown", e => { const el = e.target.closest(".cell"); if (!el) return; e.preventDefault(); gs.painting = true; greyPaint(el); });
+  gridKeys($("ggrid"), G, greyPaint);
+  $("darkOpts").addEventListener("click", e => {
+    const b = e.target.closest("[data-v]"); if (!b) return;
+    $("darkOpts").querySelectorAll(".btn").forEach(x => x.classList.remove("right", "wrong"));
+    if (b.dataset.v === "0") { b.classList.add("right"); complete("dark", "Darkest pixel = 0"); setMsg(2, "good", "✓ <b>0</b> is the darkest: black means no light at all. 255 is the brightest (white)."); }
+    else { b.classList.add("wrong"); setMsg(2, "bad", `${b.dataset.v} is lighter than that. Darker means a smaller number.`); }
+  });
+
+  // shared drag + keyboard for the two grids
+  window.addEventListener("pointermove", e => {
+    if (!px.painting && !gs.painting) return;
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    if (px.painting) paintAt(el); else greyPaint(el);
+  });
+  const stopPaint = () => { px.painting = false; gs.painting = false; };
+  window.addEventListener("pointerup", stopPaint);
+  window.addEventListener("pointercancel", stopPaint);
+  function gridKeys(grid, w, act) {
+    grid.addEventListener("keydown", e => {
+      const el = e.target.closest(".cell"); if (!el) return;
+      const r = Number(el.dataset.r), c = Number(el.dataset.c);
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(el); return; }
+      const mv = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+      if (!mv) return;
+      e.preventDefault();
+      const nr = Math.min(w - 1, Math.max(0, r + mv[0])), nc = Math.min(w - 1, Math.max(0, c + mv[1]));
+      const next = grid.querySelector(`[data-r="${nr}"][data-c="${nc}"]`);
+      el.tabIndex = -1; next.tabIndex = 0; next.focus();
+    });
+  }
+
+  // ---------- Step 4 · webcam ----------
+  const N = 16, SRC = 64;
+  const cam = { stream: null, sample: false, pose: 0, snaps: 0, vals: null, prev: null, phase: "snap", foundDark: false, foundBright: false, darkIdx: -1, brightIdx: -1 };
+  const work = document.createElement("canvas"); work.width = SRC; work.height = SRC;
+  const wctx = work.getContext("2d", { willReadFrequently: true });
+  $("bigpx").innerHTML = Array.from({ length: N * N }, (_, i) => `<button data-i="${i}" tabindex="${i ? -1 : 0}" aria-label="Pixel row ${Math.floor(i / N) + 1}, column ${i % N + 1}"></button>`).join("");
+  const POSES = ["open hand", "fist", "two fingers"];
+
+  function drawSample(pose) {
+    const c = $("sample"), x = c.getContext("2d"), S = c.width;
+    const bg = x.createLinearGradient(0, 0, S, S);
+    bg.addColorStop(0, "#E8E2D4"); bg.addColorStop(1, "#9C968A");
+    x.fillStyle = bg; x.fillRect(0, 0, S, S);
+    x.fillStyle = "#5B4636"; x.fillRect(0, S * .82, S, S * .18); // table edge
+    x.fillStyle = "#C58C5C"; x.strokeStyle = "#7A4E2C"; x.lineWidth = 4; x.lineCap = "round";
+    const finger = (x1, y1, x2, y2) => { x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.lineWidth = 26; x.strokeStyle = "#C58C5C"; x.stroke(); };
+    // palm
+    x.beginPath(); x.roundRect ? x.roundRect(S * .3, S * .42, S * .4, S * .36, 22) : x.rect(S * .3, S * .42, S * .4, S * .36); x.fill();
+    if (pose === 0) { finger(S * .34, S * .45, S * .3, S * .14); finger(S * .45, S * .45, S * .44, S * .08); finger(S * .56, S * .45, S * .58, S * .1); finger(S * .66, S * .47, S * .72, S * .2); finger(S * .32, S * .66, S * .16, S * .5); }
+    else if (pose === 1) { x.beginPath(); x.ellipse(S * .5, S * .44, S * .21, S * .09, 0, 0, Math.PI * 2); x.fill(); finger(S * .32, S * .64, S * .4, S * .54); }
+    else { finger(S * .42, S * .45, S * .36, S * .1); finger(S * .56, S * .45, S * .64, S * .12); x.beginPath(); x.ellipse(S * .62, S * .46, S * .1, S * .06, 0, 0, Math.PI * 2); x.fill(); finger(S * .32, S * .66, S * .2, S * .56); }
+    // shadow on the right of the palm
+    x.fillStyle = "rgba(60,30,10,.25)"; x.fillRect(S * .62, S * .5, S * .07, S * .26);
+    $("camTag").textContent = "sample: " + POSES[pose];
+  }
+  function useSample(why) {
+    stopCamera();
+    cam.sample = true;
+    $("video").hidden = true; $("sample").hidden = false; $("poseBtn").hidden = false;
+    drawSample(cam.pose);
+    setMsg(3, "info", why + " We'll use a <b>sample picture</b> of a hand instead. Press <b>Snap</b>. To \"move your hand\", press <b>Change hand</b>.");
+  }
+  function enterWebcam() {
+    if (cam.sample || cam.stream) return;
+    if (location.protocol === "file:" || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) useSample("The camera can't start here.");
+  }
+  async function startCamera() {
+    if (location.protocol === "file:" || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { useSample("The camera can't start here."); return; }
+    $("camBtn").disabled = true; $("camTag").textContent = "asking…";
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+      if (current !== 3) { stream.getTracks().forEach(t => t.stop()); $("camBtn").disabled = false; return; }
+      cam.stream = stream; cam.sample = false;
+      const v = $("video"); v.srcObject = stream; v.hidden = false; $("sample").hidden = true; $("poseBtn").hidden = true;
+      $("camTag").textContent = "live camera"; $("camBtn").textContent = "Camera is on";
+      setMsg(3, "", "Camera on (video only). Hold up your hand and press <b>Snap</b>.");
+    } catch (err) {
+      $("camBtn").disabled = false;
+      useSample(err && err.name === "NotAllowedError" ? "Camera permission was refused." : "No camera found.");
+    }
+  }
+  function stopCamera() {
+    if (cam.stream) { cam.stream.getTracks().forEach(t => t.stop()); cam.stream = null; }
+    const v = $("video"); v.srcObject = null; v.hidden = true;
+    $("camBtn").disabled = false; $("camBtn").textContent = "Turn on camera";
+    if (!cam.sample) $("camTag").textContent = "camera off";
+  }
+  $("camBtn").onclick = startCamera;
+  $("poseBtn").onclick = () => { cam.pose = (cam.pose + 1) % POSES.length; drawSample(cam.pose); };
+  window.addEventListener("pagehide", stopCamera);
+
+  function snap() {
+    let src, sw, sh;
+    if (cam.stream) { src = $("video"); sw = src.videoWidth; sh = src.videoHeight; if (!sw) { setMsg(3, "info", "The camera is still starting. Try again in a second."); return; } }
+    else { if (!cam.sample) useSample("The camera is off."); src = $("sample"); sw = sh = src.width; }
+    const side = Math.min(sw, sh), sx = (sw - side) / 2, sy = (sh - side) / 2;
+    wctx.save();
+    if (cam.stream) { wctx.translate(SRC, 0); wctx.scale(-1, 1); } // mirror, like the preview
+    wctx.drawImage(src, sx, sy, side, side, 0, 0, SRC, SRC);
+    wctx.restore();
+    const vals = shrinkToGrey(wctx.getImageData(0, 0, SRC, SRC).data, SRC, N);
+    cam.prev = cam.vals; cam.vals = vals; cam.snaps++;
+    cam.darkIdx = cam.brightIdx = -1;
+    renderPx();
+    const mm = minMax(vals);
+    const what = cam.sample ? "sample: " + POSES[cam.pose] : "camera";
+    if (!done.snap) { complete("snap", `Snap 1 (${what}): numbers ${mm.min} to ${mm.max}`); cam.phase = "dark"; setMsg(3, "", "✓ Your photo is now 256 numbers. Click the <b>darkest</b> pixel (the smallest number). Tip: tick <b>Show each pixel's number</b>."); return; }
+    log(3, `Snap ${cam.snaps} (${what}): numbers ${mm.min} to ${mm.max}`);
+    if (done.find && cam.prev) {
+      const ch = changedCount(vals, cam.prev, 20);
+      if (!ch) { setMsg(3, "info", `No number changed by more than 20. ${cam.sample ? "Press <b>Change hand</b>" : "Move your hand more"}, then snap again.`); return; }
+      if (!done.again) complete("again", `${ch} of 256 numbers changed`);
+      setMsg(3, "good", `✓ <b>${ch}</b> of the 256 numbers changed by more than 20. Same picture size, new numbers. That is all the AI will ever get!`);
+    } else if (!done.find) { cam.phase = cam.foundDark ? "bright" : "dark"; setMsg(3, "", `New photo. Now click the <b>${cam.phase === "dark" ? "darkest" : "brightest"}</b> pixel.`); }
+  }
+  $("snapBtn").onclick = snap;
+  function renderPx() {
+    if (!cam.vals) return;
+    document.querySelectorAll("#bigpx button").forEach((el, i) => {
+      const v = cam.vals[i];
+      el.style.background = greyCss(v); el.style.color = $("showNums").checked ? (v < 128 ? "#fff" : "#141413") : "transparent";
+      el.textContent = v;
+      el.classList.toggle("mark-dark", i === cam.darkIdx);
+      el.classList.toggle("mark-bright", i === cam.brightIdx);
+    });
+  }
+  $("showNums").onchange = e => { $("bigpx").classList.toggle("nums", e.target.checked); renderPx(); };
+  function pickPx(i) {
+    if (!cam.vals) { setMsg(3, "", "Press <b>Snap</b> first."); return; }
+    const v = cam.vals[i], mm = minMax(cam.vals);
+    $("pxinfo").textContent = `Row ${Math.floor(i / N) + 1}, column ${i % N + 1}: ${v}`;
+    if (done.find) return;
+    if (cam.phase === "dark") {
+      if (v === mm.min) { cam.foundDark = true; cam.darkIdx = i; cam.phase = "bright"; log(3, "Darkest pixel = " + v); setMsg(3, "good", `✓ Darkest pixel: <b>${v}</b>. Now click the <b>brightest</b> pixel (the biggest number).`); }
+      else setMsg(3, "bad", `This one is ${v}. The darkest pixel has a smaller number. Look for the blackest square.`);
+    } else if (cam.phase === "bright") {
+      if (v === mm.max) { cam.foundBright = true; cam.brightIdx = i; complete("find", "Brightest pixel = " + v); cam.phase = "again"; setMsg(3, "good", `✓ Brightest pixel: <b>${v}</b>. Now ${cam.sample ? "press <b>Change hand</b>" : "move your hand"} and press <b>Snap</b> again.`); }
+      else setMsg(3, "bad", `This one is ${v}. The brightest pixel has a bigger number. Look for the whitest square.`);
+    }
+    renderPx();
+  }
+  $("bigpx").addEventListener("click", e => { const b = e.target.closest("button"); if (b) pickPx(Number(b.dataset.i)); });
+  $("bigpx").addEventListener("keydown", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const i = Number(b.dataset.i);
+    const d = { ArrowUp: -N, ArrowDown: N, ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    const j = i + d; if (j < 0 || j >= N * N || (Math.abs(d) === 1 && Math.floor(j / N) !== Math.floor(i / N))) return;
+    const nb = $("bigpx").children[j]; b.tabIndex = -1; nb.tabIndex = 0; nb.focus();
+  });
+
+  // ---------- start ----------
+  renderBulbs(); setBrush(0); renderGrey(); pxMode("heart"); renderTasks(); go(0);
+  setMsg(0, "", "Start with <b>13</b>. Which bulbs add up to 13?");
+})();
+</script>
+</body>
+</html>
