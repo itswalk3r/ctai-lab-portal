@@ -228,14 +228,16 @@ window.CTAI_REGISTRY = {
   .sig { padding: 16px; }
   .sig h3 { font-size: 1.05rem; margin-bottom: 2px; }
   .sig .sub { font-size: .82rem; color: var(--muted); margin-bottom: 12px; }
-  .road { display: grid; grid-template-columns: 92px 30px 1fr 46px; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
-  .road .name { font-weight: 700; font-size: .88rem; }
-  .light { width: 26px; height: 26px; border-radius: 50%; background: var(--bad); border: 3px solid var(--dark); }
-  .light.green { background: var(--good); }
-  .queue { display: flex; flex-wrap: wrap; gap: 3px; min-height: 22px; align-items: center; }
-  .car { width: 16px; height: 11px; border-radius: 3px; background: var(--cobalt); }
-  .queue .more { font-family: var(--font-mono); font-size: .75rem; font-weight: 700; color: var(--ink-2); }
-  .qnum { font-family: var(--font-mono); font-weight: 700; font-size: 1.3rem; text-align: right; }
+  .sigbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .sigbar .clock { margin-left: auto; }
+  .junction { display: block; width: 100%; height: auto; border-radius: var(--r-sm); background: #9CC27A; }
+  .junction .carg { transition: transform var(--move, .28s) linear; }
+  .junction .lamp { fill: #3A3733; }
+  .junction .lamp.red.on { fill: #EF4444; }
+  .junction .lamp.green.on { fill: #22C55E; }
+  .junction .qlabel { font: 700 13px var(--font-mono, monospace); fill: #181715; }
+  .junction .qtag { font: 700 11px var(--font-body, sans-serif); fill: #FFFFFF; }
+  .speed { display: flex; gap: 6px; align-items: center; }
   .sigstats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
   .sigstats div { background: var(--surface-2); border-radius: var(--r-sm); padding: 8px; text-align: center; }
   .sigstats b { display: block; font-family: var(--font-mono); font-size: 1.15rem; }
@@ -321,26 +323,27 @@ window.CTAI_REGISTRY = {
 
   <!-- ============ PART 0 · HOOK ============ -->
   <section class="part active" id="p0">
-    <div class="msg info" style="margin-bottom:14px">Two traffic signals get exactly the same cars. Signal A changes <b>every 30 seconds</b>, no matter what. Signal B <b>counts the waiting cars</b> and gives green to the busier road. Press <b>Start</b> and watch the queues.</div>
+    <div class="msg info" style="margin-bottom:14px">Two traffic signals get exactly the same cars. Signal A changes <b>every 30 seconds</b>, no matter what. Signal B <b>counts the waiting cars</b> and gives green to the busier road. Run <b>Signal A</b> first, then <b>Signal B</b>, and compare the average wait.</div>
     <div class="row" style="margin-bottom:12px">
       <span class="muted" style="font-weight:600">Traffic:</span>
       <div class="row" id="scenChips"></div>
       <span class="spacer" style="flex:1"></span>
-      <span class="clock" id="simClock">0:00</span>
-      <button class="btn primary" id="simGo">▶ Start</button>
-      <button class="btn" id="simReset">Reset</button>
+      <div class="speed"><span class="muted" style="font-weight:600">Speed:</span><div class="row" id="speedChips"></div></div>
+      <button class="btn" id="simNew" title="New random cars for both signals">New traffic</button>
     </div>
     <div class="signals">
       <div class="card sig" id="sigFixed">
         <h3>Signal A · Fixed timer</h3>
         <div class="sub">Green switches every 30 s, however many cars wait.</div>
-        <div class="roads"></div>
+        <div class="sigbar"><button class="btn primary" data-run>▶ Run Signal A</button><button class="btn small" data-reset>Reset</button><span class="clock" data-clock>0:00 / 3:00</span></div>
+        <svg class="junction" viewBox="0 0 440 300" role="img" aria-label="Junction for Signal A"></svg>
         <div class="sigstats"></div>
       </div>
       <div class="card sig" id="sigSmart">
         <h3>Signal B · Counts the cars</h3>
         <div class="sub">Looks at the queues and gives green to the busier road.</div>
-        <div class="roads"></div>
+        <div class="sigbar"><button class="btn blue" data-run>▶ Run Signal B</button><button class="btn small" data-reset>Reset</button><span class="clock" data-clock>0:00 / 3:00</span></div>
+        <svg class="junction" viewBox="0 0 440 300" role="img" aria-label="Junction for Signal B"></svg>
         <div class="sigstats"></div>
       </div>
     </div>
@@ -348,7 +351,7 @@ window.CTAI_REGISTRY = {
       <div class="panel">
         <h3>Results (each run is 3 minutes of traffic)</h3>
         <table class="log"><thead><tr><th>#</th><th>Traffic</th><th>A · avg wait</th><th>B · avg wait</th><th>A · longest queue</th><th>B · longest queue</th></tr></thead>
-          <tbody id="simLog"><tr><td colspan="6" class="muted">Finish a run to see it here.</td></tr></tbody></table>
+          <tbody id="simLog"><tr><td colspan="6" class="muted">Run a signal to the end to see it here.</td></tr></tbody></table>
         <p class="muted" style="margin-top:10px">The handbook calls Signal A <b>automation</b>: fixed rules, no learning. A signal that adjusts green time to the traffic density is its example of <b>AI</b>.</p>
       </div>
       <div class="panel">
@@ -668,46 +671,136 @@ window.CTAI_REGISTRY = {
   // =========================================================
   // PART 0 · Two signals
   // =========================================================
-  const sim = { scen: "rush", t: 0, timer: null, A: null, B: null, arr: null, seed: 7, runs: [] };
+  // Both signals get the SAME random cars (sim.arr); each runs on its own clock and button.
+  const SPEEDS = { slow: { label: "Slow", ms: 450 }, normal: { label: "Normal", ms: 300 }, fast: { label: "Fast", ms: 90 } };
+  const sim = { scen: "rush", speed: "normal", arr: null, seed: 7, runs: [], row: null };
+  const CAR_COLOURS = ["#E63946", "#2563EB", "#F5C518", "#16A34A", "#F97316", "#8B5CF6", "#0EA5E9", "#EC4899", "#F1F5F9", "#475569"];
+  // Junction geometry (viewBox 440 x 300): main road runs left to right, side road comes down from the top.
+  // Indian roads keep left: eastbound cars use the top lane of the main road, southbound cars the east lane of the side road.
+  const J = { laneY: 224, stopX: 254, laneX: 300, stopY: 204, gap: 44, showMain: 5, showSide: 4 };
   $("scenChips").innerHTML = Object.keys(SCENARIOS).map(k => `<button class="chip" data-s="${k}" aria-pressed="${k === sim.scen}">${SCENARIOS[k].label}</button>`).join("");
-  $("scenChips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; sim.scen = b.dataset.s; [...$("scenChips").children].forEach(c => c.setAttribute("aria-pressed", String(c === b))); simReset(); });
-  function simReset() {
-    clearInterval(sim.timer); sim.timer = null; sim.t = 0; sim.seed++;
-    sim.arr = makeArrivals(SCENARIOS[sim.scen], sim.seed);
-    sim.A = newSignal("fixed"); sim.B = newSignal("smart");
-    $("simGo").textContent = "▶ Start"; drawSim();
+  $("scenChips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; sim.scen = b.dataset.s; [...$("scenChips").children].forEach(c => c.setAttribute("aria-pressed", String(c === b))); newTraffic(); });
+  $("speedChips").innerHTML = Object.keys(SPEEDS).map(k => `<button class="chip" data-v="${k}" aria-pressed="${k === sim.speed}">${SPEEDS[k].label}</button>`).join("");
+  $("speedChips").addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b) return; sim.speed = b.dataset.v;
+    [...$("speedChips").children].forEach(c => c.setAttribute("aria-pressed", String(c === b)));
+    runners.forEach(r => { r.svg.style.setProperty("--move", (SPEEDS[sim.speed].ms * 0.9 / 1000).toFixed(2) + "s"); if (r.timer) { clearInterval(r.timer); r.timer = setInterval(() => tickRunner(r), SPEEDS[sim.speed].ms); } });
+  });
+
+  function carSVG(colour) {
+    const dark = colour === "#F1F5F9" ? "#475569" : "#181715";
+    return `<g transform="scale(1.5)"><rect x="-13" y="-7" width="26" height="14" rx="4" fill="${colour}" stroke="${dark}" stroke-width="1.2"/>` +
+      `<rect x="2" y="-5" width="6" height="10" rx="1.5" fill="#BFDBFE" stroke="${dark}" stroke-width=".8"/>` +
+      `<rect x="-9" y="-5" width="5" height="10" rx="1.5" fill="#BFDBFE" stroke="${dark}" stroke-width=".8" opacity=".8"/>` +
+      `<rect x="-10" y="-9" width="6" height="2.5" rx="1" fill="#181715"/><rect x="4" y="-9" width="6" height="2.5" rx="1" fill="#181715"/>` +
+      `<rect x="-10" y="6.5" width="6" height="2.5" rx="1" fill="#181715"/><rect x="4" y="6.5" width="6" height="2.5" rx="1" fill="#181715"/></g>`;
   }
-  function drawSignal(el, s) {
-    const roads = ["main", "side"].map(k => {
-      const n = s.q[k].length, show = Math.min(n, 16);
-      return `<div class="road"><span class="name">${k === "main" ? "Main road" : "Side road"}</span><span class="light ${s.green === k ? "green" : ""}" aria-label="${s.green === k ? "green" : "red"} light"></span>
-        <span class="queue">${'<i class="car"></i>'.repeat(show)}${n > show ? `<span class="more">+${n - show}</span>` : ""}</span><span class="qnum">${n}</span></div>`;
-    }).join("");
-    el.querySelector(".roads").innerHTML = roads;
-    s.lastT = sim.t;
-    el.querySelector(".sigstats").innerHTML = `<div><b>${s.passed}</b><small>cars through</small></div><div><b>${avgWait(s).toFixed(0)} s</b><small>average wait</small></div><div><b>${s.maxQ}</b><small>longest queue</small></div>`;
+  function junctionBase() {
+    const dash = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#F8F5EC" stroke-width="2" stroke-dasharray="12 10"/>`;
+    const lamp = (x, y, road) => `<g transform="translate(${x} ${y})"><rect x="-9" y="-20" width="18" height="40" rx="5" fill="#181715"/>` +
+      `<circle class="lamp red" data-road="${road}" cx="0" cy="-9" r="6"/><circle class="lamp green" data-road="${road}" cx="0" cy="9" r="6"/></g>`;
+    return `<rect x="0" y="210" width="440" height="56" fill="#55524D"/>` +            // main road
+      `<rect x="258" y="0" width="56" height="300" fill="#55524D"/>` +                 // side road
+      `<rect x="258" y="210" width="56" height="56" fill="#5E5A55"/>` +                // junction box
+      dash(0, 238, 250, 238) + dash(322, 238, 440, 238) + dash(286, 0, 286, 202) + dash(286, 274, 286, 300) +
+      `<line x1="${J.stopX}" y1="212" x2="${J.stopX}" y2="236" stroke="#FFFFFF" stroke-width="4"/>` +   // main stop line (left lane)
+      `<line x1="288" y1="${J.stopY + 4}" x2="312" y2="${J.stopY + 4}" stroke="#FFFFFF" stroke-width="4"/>` + // side stop line (left lane)
+      lamp(236, 186, "main") + lamp(334, 176, "side") +
+      `<text class="qlabel" x="10" y="202">MAIN ROAD →</text>` +
+      `<text class="qlabel" x="326" y="22">↓ SIDE ROAD</text>` +
+      `<g class="cars"></g>` +
+      `<g class="tags"></g>`;
   }
-  function drawSim() {
-    drawSignal($("sigFixed"), sim.A); drawSignal($("sigSmart"), sim.B);
-    $("simClock").textContent = `${Math.floor(sim.t / 60)}:${String(sim.t % 60).padStart(2, "0")} / 3:00`;
+  // Where a car is drawn: queued cars line up behind the stop line; cars that passed drive away.
+  function placeQueued(road, i) {
+    return road === "main"
+      ? `translate(${J.stopX - 24 - i * J.gap}px, ${J.laneY}px)`
+      : `translate(${J.laneX}px, ${J.stopY - 24 - i * J.gap}px) rotate(90deg)`;
   }
-  function simTick() {
-    for (let k = 0; k < 2 && sim.t < RUN_SECONDS; k++) { stepSignal(sim.A, sim.t, sim.arr[sim.t]); stepSignal(sim.B, sim.t, sim.arr[sim.t]); sim.t++; }
-    drawSim();
-    if (sim.t >= RUN_SECONDS) {
-      clearInterval(sim.timer); sim.timer = null; $("simGo").textContent = "▶ Run again";
-      sim.A.lastT = sim.B.lastT = sim.t;
-      sim.runs.push({ scen: SCENARIOS[sim.scen].label, a: avgWait(sim.A), b: avgWait(sim.B), qa: sim.A.maxQ, qb: sim.B.maxQ });
-      $("simLog").innerHTML = sim.runs.map((r, i) => `<tr><td>${i + 1}</td><td>${r.scen}</td><td class="num">${r.a.toFixed(0)} s</td><td class="num">${r.b.toFixed(0)} s</td><td class="num">${r.qa}</td><td class="num">${r.qb}</td></tr>`).join("");
+  function placeGone(road, age) {
+    const d = 70 + age * 70;
+    return road === "main" ? `translate(${J.stopX - 24 + d}px, ${J.laneY}px)` : `translate(${J.laneX}px, ${J.stopY - 24 + d}px) rotate(90deg)`;
+  }
+  function entry(road) { return road === "main" ? `translate(-40px, ${J.laneY}px)` : `translate(${J.laneX}px, -40px) rotate(90deg)`; }
+
+  function makeRunner(cardId, mode, letter) {
+    const card = $(cardId);
+    const r = { mode, letter, card, svg: card.querySelector("svg"), btn: card.querySelector("[data-run]"), clock: card.querySelector("[data-clock]"),
+      s: null, t: 0, timer: null, gone: [], els: new Map() };
+    r.svg.innerHTML = junctionBase();
+    r.btn.onclick = () => runToggle(r);
+    card.querySelector("[data-reset]").onclick = () => { resetRunner(r); };
+    return r;
+  }
+  function resetRunner(r) {
+    clearInterval(r.timer); r.timer = null; r.t = 0; r.s = newSignal(r.mode); r.gone = [];
+    r.els.forEach(el => el.remove()); r.els.clear();
+    r.btn.textContent = `▶ Run Signal ${r.letter}`; drawRunner(r);
+  }
+  function runToggle(r) {
+    if (r.t >= RUN_SECONDS) resetRunner(r);
+    if (r.timer) { clearInterval(r.timer); r.timer = null; r.btn.textContent = `▶ Resume Signal ${r.letter}`; return; }
+    r.svg.style.setProperty("--move", (SPEEDS[sim.speed].ms * 0.9 / 1000).toFixed(2) + "s");
+    r.timer = setInterval(() => tickRunner(r), SPEEDS[sim.speed].ms); r.btn.textContent = "❚❚ Pause";
+  }
+  function tickRunner(r) {
+    const s = r.s, before = { main: s.q.main[0], side: s.q.side[0] }, passedBefore = s.passed;
+    stepSignal(s, r.t, sim.arr[r.t]);
+    if (s.passed > passedBefore) {
+      // stepSignal switches first, then lets one car through on the (new) green road: that car was its queue's head,
+      // or, if that queue was empty, the car that arrived this very second
+      const road = s.green, id = road + ":" + (before[road] !== undefined ? before[road] : r.t);
+      r.gone.push({ id, road, at: r.t });
     }
+    r.t++;
+    r.gone = r.gone.filter(g => r.t - g.at <= 6);
+    drawRunner(r);
+    if (r.t >= RUN_SECONDS) finishRunner(r);
   }
-  $("simGo").onclick = () => {
-    if (sim.t >= RUN_SECONDS) simReset();
-    if (sim.timer) { clearInterval(sim.timer); sim.timer = null; $("simGo").textContent = "▶ Resume"; return; }
-    sim.timer = setInterval(simTick, 160); $("simGo").textContent = "❚❚ Pause";
-  };
-  $("simReset").onclick = simReset;
-  simReset();
+  function drawRunner(r) {
+    const s = r.s, svg = r.svg, layer = svg.querySelector(".cars");
+    svg.querySelectorAll(".lamp").forEach(l => l.classList.toggle("on", l.classList.contains("green") ? s.green === l.dataset.road : s.green !== l.dataset.road));
+    const want = new Map();
+    ["main", "side"].forEach(road => {
+      const max = road === "main" ? J.showMain : J.showSide;
+      s.q[road].slice(0, max).forEach((a, i) => want.set(road + ":" + a, { road, tf: placeQueued(road, i) }));
+    });
+    r.gone.forEach(g => want.set(g.id, { road: g.road, tf: placeGone(g.road, r.t - g.at) }));
+    r.els.forEach((el, id) => { if (!want.has(id)) { el.remove(); r.els.delete(id); } });
+    want.forEach((w, id) => {
+      let el = r.els.get(id);
+      if (!el) {
+        const n = Number(id.split(":")[1]) + (w.road === "side" ? 3 : 0);
+        el = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        el.setAttribute("class", "carg"); el.innerHTML = carSVG(CAR_COLOURS[(n * 7) % CAR_COLOURS.length]);
+        el.style.transform = entry(w.road); layer.appendChild(el); r.els.set(id, el);
+        el.getBoundingClientRect(); // let the browser place it before it moves
+      }
+      el.style.transform = w.tf;
+    });
+    // queue counts on the road, including cars beyond the picture
+    const tag = (x, y, n, extra) => `<g transform="translate(${x} ${y})"><rect x="-4" y="-14" width="${extra ? 118 : 86}" height="20" rx="10" fill="#181715" opacity=".85"/><text class="qtag" x="6" y="0">${n} waiting${extra ? ` (+${extra} more)` : ""}</text></g>`;
+    const nm = s.q.main.length, ns = s.q.side.length;
+    svg.querySelector(".tags").innerHTML = tag(10, 290, nm, Math.max(0, nm - J.showMain)) + tag(326, 46, ns, Math.max(0, ns - J.showSide));
+    s.lastT = r.t;
+    r.clock.textContent = `${Math.floor(r.t / 60)}:${String(r.t % 60).padStart(2, "0")} / 3:00`;
+    r.card.querySelector(".sigstats").innerHTML = `<div><b>${s.passed}</b><small>cars through</small></div><div><b>${avgWait(s).toFixed(0)} s</b><small>average wait</small></div><div><b>${s.maxQ}</b><small>longest queue</small></div>`;
+  }
+  function finishRunner(r) {
+    clearInterval(r.timer); r.timer = null; r.btn.textContent = `▶ Run Signal ${r.letter} again`;
+    r.s.lastT = r.t;
+    if (!sim.row) { sim.row = { scen: SCENARIOS[sim.scen].label, a: null, b: null, qa: null, qb: null }; sim.runs.push(sim.row); }
+    if (r.letter === "A") { sim.row.a = avgWait(r.s); sim.row.qa = r.s.maxQ; } else { sim.row.b = avgWait(r.s); sim.row.qb = r.s.maxQ; }
+    const f = v => v === null ? '<span class="muted">run it</span>' : v;
+    $("simLog").innerHTML = sim.runs.map((x, i) => `<tr><td>${i + 1}</td><td>${x.scen}</td><td class="num">${f(x.a === null ? null : x.a.toFixed(0) + " s")}</td><td class="num">${f(x.b === null ? null : x.b.toFixed(0) + " s")}</td><td class="num">${f(x.qa)}</td><td class="num">${f(x.qb)}</td></tr>`).join("");
+  }
+  function newTraffic() {
+    sim.seed++; sim.arr = makeArrivals(SCENARIOS[sim.scen], sim.seed); sim.row = null;
+    runners.forEach(resetRunner);
+  }
+  const runners = [makeRunner("sigFixed", "fixed", "A"), makeRunner("sigSmart", "smart", "B")];
+  $("simNew").onclick = newTraffic;
+  newTraffic();
 
   // Control panel warm-up
   const tried = [];
