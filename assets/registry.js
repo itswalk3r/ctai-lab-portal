@@ -19,7 +19,7 @@ window.CTAI_REGISTRY = {
       { n: 3, title: "Cat vs Dog Classifier", blurb: "Train your first AI model on photos and try to fool it.", chapters: "Ch 7, 15", tool: "Teachable Machine", status: "external", href: "https://teachablemachine.withgoogle.com/train/image" }
     ]},
     { grade: 6, strand: "CTAI & ML", sessions: [
-      { n: 1, title: "Star Pattern Studio", blurb: "Step around a circle of points: which steps make stars?", chapters: "CT Ch 5 Prime Time", tool: "Circle Stars → Scratch", status: "ready", href: "tools/g6-circle-stars/index.html" },
+      { n: 1, title: "Canteen Data Detective", blurb: "Read the canteen's sales, make a bar chart, spot patterns, then decide like an AI.", chapters: "AI Ch 2, 3 · CT Ch 4", tool: "Canteen Data Detective", status: "ready", href: "tools/g6-canteen-data/index.html" },
       { n: 2, title: "AI Plant Classification", blurb: "Train a multi-class plant classifier on real data.", chapters: "AI Ch 1–2, CT Ch 4", tool: "Teachable Machine", status: "external", href: "https://teachablemachine.withgoogle.com/train/image" },
       { n: 3, title: "Kindness Detector", blurb: "An AI that reads messages, inside a Scratch chat app.", chapters: "AI Ch 3–4", tool: "ML for Kids + Scratch", status: "external", href: "https://machinelearningforkids.co.uk" }
     ]},
